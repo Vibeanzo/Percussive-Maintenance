@@ -66,6 +66,16 @@ Each cleared work order gets a stamp with up to three stars:
 
 A closing stamp names the fault category, such as "Not an instrument problem" or "Instrument was right".
 
+## Tutorial: Work Order #1000, Calibration Rounds (built)
+
+There's no breakdown. Gord sends the tech on calibration rounds through three buildings. Finishing each building unlocks the door to the next, and the truck (driven by "the summer student") follows the tech so spares are always close. A TO DO line on screen always says what to do next. The tutorial has no stars or failure; it ends with a TRAINING COMPLETE stamp and leads into #1001.
+
+1. **Pump building: exhaust-fan temp switch.** The fans are running, so the switch has tripped. The temp gun reads the room at 27°C against a 30°C setpoint, so the switch trips early. The tech tries to adjust it, and a quick tap of the wrench is a smack, so it breaks. Gord: "a quick tap is a smack, HOLD for a light touch." The tech grabs a spare from the truck, installs it, and calibrates it with a light touch (hold the wrench). The door to the next building opens.
+2. **Treater building: PT and PSH.** The tech tests the PT with the calibrator (accurate), then the PSH up on the catwalk (accurate, but testing it trips the treater). An amber beacon flashes while the equipment is down. The tech calls it in so ops can restart, which teaches the radio. The restart fails because the inlet shutdown valve stuck closed on the trip. The tech follows the line to the valve, which shows a CLOSED indicator while the drawing says normally OPEN, smacks it open, and calls it in again. The treater restarts and the next door opens.
+3. **Aerial coolers: vibration switch.** The tech climbs to the deck and bump-tests the switch with a smack. The cooler trips, and the tech comments that it's way too sensitive. A light touch turns down the sensitivity and resets it, and the fans spin back up.
+
+More tutorial content is planned.
+
 ## Levels 1 to 5
 
 | Level | Complaint | Real cause | Fix | Lesson |
@@ -135,14 +145,16 @@ Version 1 is the five levels above, playable in a browser, built in Claude Code 
 1. ~~Movement sandbox: the tech running, jumping and climbing on a test level, tuned on a phone.~~ Done (Test Yard). Still needs tuning on a real phone.
 2. ~~Interaction system: inspect, smack, tap and tool use on placeholder objects.~~ Done.
 3. ~~Level 1 complete, end to end, including the work order card and stamp.~~ Done.
-4. Levels 2 to 5, one at a time.
-5. Art pass, then sound.
+4. ~~Tutorial (Work Order #1000) before Level 1.~~ Done, with more to come.
+5. Levels 2 to 5, one at a time.
+6. Art pass, then sound.
 
 ## Decisions
 
 - [x] **Engine:** Phaser 3 (arcade physics build, vendored in `lib/`, no build step).
 - [x] **Art style:** 8-bit pixel art, generated from text pixel maps in `src/art/sprites.js`.
 - [x] **Breaking a key instrument:** fails the work order with an Incident Report. Breaking non-key gear costs the No Collateral Damage star.
+- [x] **Tutorial first:** Work Order #1000 "Calibration Rounds" comes before #1001. The truck follows the tech between buildings.
 - [x] **Operator:** one recurring named character. The placeholder name is **Gord** in the Control Room (`OPERATOR` in `src/config.js`).
 
 ## Open questions

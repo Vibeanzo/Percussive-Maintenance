@@ -64,6 +64,9 @@ export class LevelScene extends Phaser.Scene {
       return true;
     });
     this.events.on('jump', () => sfx('jump'));
+    // Locked doors between areas (see addGate).
+    this.gateBodies = this.physics.add.staticGroup();
+    this.physics.add.collider(this.player, this.gateBodies);
 
     this.wind = L.wind ? new Wind(L.wind) : null;
 
@@ -259,8 +262,55 @@ export class LevelScene extends Phaser.Scene {
     this.sparks.emitParticleAt(obj.x, obj.y - obj.displayHeight / 2, 14);
     obj.setTint(0x6b6b6b);
     obj.setAngle(-12);
-    this.addProp(obj.x / TILE + 0.3, obj.y / TILE, 'broken', 19);
+    obj.debris = this.add.image(obj.x + 5, obj.y + 2, 'broken').setOrigin(0.5, 1).setDepth(19);
   }
+
+  // Swap in a good replacement for a broken object.
+  repairObject(obj) {
+    obj.broken = false;
+    obj.clearTint();
+    obj.setAngle(0);
+    if (obj.debris) { obj.debris.destroy(); obj.debris = null; }
+    sfx('door');
+    this.sparks.emitParticleAt(obj.x, obj.y - obj.displayHeight / 2, 6);
+  }
+
+  // A locked door that blocks the way until gate.open(). Sits on floor row `floorRow` at column tx.
+  addGate(tx, floorRow, { lockedText = "Locked. Gotta finish up here first." } = {}) {
+    const gate = this.addInteractable(tx + 0.5, floorRow, 'door_locked', {
+      name: 'door',
+      depth: 17,
+      inspect: (sc) => sc.think(gate.isOpen ? "It's open." : lockedText),
+      smack: (sc) => sc.think(gate.isOpen ? 'Leave the door alone.' : "Smacking it won't unlock it."),
+    });
+    gate.isOpen = false;
+    const zone = this.add.zone(tx * TILE + TILE / 2, floorRow * TILE - TILE, 10, TILE * 2);
+    this.gateBodies.add(zone);
+    gate.open = () => {
+      if (gate.isOpen) return;
+      gate.isOpen = true;
+      gate.setTexture('door_open');
+      zone.body.enable = false;
+      sfx('door');
+    };
+    return gate;
+  }
+
+  unlockTool(id) {
+    if (this.tools.some(t => t.id === id)) return;
+    this.tools.push(TOOL_DEFS[id]);
+    this.toolIndex = this.tools.length - 1;
+    this.refreshToolUi();
+    sfx('pickup');
+    hud.toast(`New tool: ${TOOL_DEFS[id].icon} ${TOOL_DEFS[id].name}`, 'info');
+  }
+
+  selectTool(id) {
+    const i = this.tools.findIndex(t => t.id === id);
+    if (i >= 0 && i !== this.toolIndex) { this.toolIndex = i; this.refreshToolUi(); }
+  }
+
+  setObjective(text) { hud.setObjective(text); }
 
   fail(reason, stamp = 'BROKE A GOOD INSTRUMENT') {
     if (this.ended) return;
@@ -286,17 +336,18 @@ export class LevelScene extends Phaser.Scene {
     this.player.frozen = true;
     const L = this.level;
     const wo = L.workOrder;
-    const stars = {
+    const stars = L.noStars ? null : {
       root: !this.score.guess,
       rootWhy: this.score.guess ? 'Called it in before finding the cause' : '',
       damage: !this.score.damage,
       damageWhy: this.score.damage ? 'Broke or swapped something that was fine' : '',
       time: this.elapsed <= wo.par,
     };
+    if (L.onComplete) L.onComplete(this);
     sfx('good');
     this.time.delayedCall(4200, () => {
       hud.showResult({
-        failed: false, number: wo.number, title: L.title, stars, time: this.elapsed, par: wo.par,
+        failed: false, noStars: !!L.noStars, number: wo.number, title: L.title, stars, time: this.elapsed, par: wo.par,
         stamp: L.stamp, lesson: L.lesson, notes: this.score.notes,
       }, this.resultHandlers(true));
     });
@@ -476,6 +527,7 @@ export class LevelScene extends Phaser.Scene {
     setHandVisible(false);
     setToolButton(null);
     hud.setTool(null);
+    hud.setObjective(null);
     stopWind();
     resetTouch();
   }

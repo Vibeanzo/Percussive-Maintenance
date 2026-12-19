@@ -108,9 +108,9 @@ html, body {
   position: fixed;
   z-index: 45; /* below modals: a card always covers the radio */
   top: max(52px, calc(env(safe-area-inset-top) + 48px));
-  left: 50%;
-  transform: translate(-50%, -12px);
-  width: min(560px, 82vw);
+  right: max(8px, env(safe-area-inset-right));
+  transform: translate(0, -12px);
+  width: min(520px, 56vw);
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -125,21 +125,43 @@ html, body {
   transition: opacity 0.2s, transform 0.2s;
   cursor: pointer;
 }
-.radio.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.radio.show { opacity: 1; transform: translate(0, 0); pointer-events: auto; }
 .radio-ico { font-size: 26px; line-height: 1; animation: radio-wiggle 0.4s infinite alternate; }
 .radio-who { font-family: var(--pixel); font-size: 9px; color: var(--yellow); margin-bottom: 4px; }
 .radio-text { font-size: 22px; line-height: 1.05; min-height: 1.1em; }
 @keyframes radio-wiggle { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 
+/* --------------------------------------------------------- objective */
+.objective {
+  position: fixed;
+  z-index: 19;
+  left: max(8px, env(safe-area-inset-left));
+  top: max(54px, calc(env(safe-area-inset-top) + 50px));
+  max-width: min(300px, 38vw);
+  background: rgba(244, 238, 219, 0.94);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  padding: 4px 8px 5px;
+  font-size: 19px;
+  line-height: 1.05;
+  display: none;
+  pointer-events: none;
+}
+.objective.show { display: block; }
+.objective.flash { animation: obj-flash 0.6s; }
+.obj-label { font-family: var(--pixel); font-size: 8px; color: #fff; background: var(--red); padding: 1px 4px; margin-right: 4px; vertical-align: 2px; }
+@keyframes obj-flash { 0% { transform: scale(1.12); background: var(--yellow); } 100% { transform: scale(1); } }
+
 /* ------------------------------------------------------------ toasts */
 #toasts {
   position: fixed;
   z-index: 55;
-  left: max(8px, env(safe-area-inset-left));
-  top: max(54px, calc(env(safe-area-inset-top) + 50px));
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 18%;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
   pointer-events: none;
 }
@@ -395,8 +417,8 @@ body.touch-on.playing #touch { display: block; }
 /* ------------------------------------------- short screens (phones sideways) */
 @media (max-height: 500px) {
   .radio {
-    top: max(6px, env(safe-area-inset-top));
-    width: min(480px, 52vw);
+    top: max(44px, calc(env(safe-area-inset-top) + 40px));
+    width: min(480px, 54vw);
     padding: 6px 10px;
     gap: 6px;
     box-shadow: inset 0 0 0 2px var(--yellow);
@@ -407,7 +429,8 @@ body.touch-on.playing #touch { display: block; }
   .bubble { font-size: 17px; padding: 4px 8px; max-width: min(220px, 45vw); }
   .hud-btn, .hud-timer { font-size: 10px; padding: 6px 8px; }
   .hud-radio span { font-size: 8px; }
-  #toasts { top: max(44px, calc(env(safe-area-inset-top) + 40px)); }
+  .objective { top: max(44px, calc(env(safe-area-inset-top) + 40px)); font-size: 16px; max-width: 36vw; }
+  #toasts { bottom: 30%; }
   .paper { font-size: 18px; line-height: 22px; padding: 10px 14px 12px;
     background: repeating-linear-gradient(transparent 0 21px, var(--paper-line) 21px 22px), var(--paper); }
   .wo-label { font-size: 15px; }

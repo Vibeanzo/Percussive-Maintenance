@@ -16,7 +16,7 @@ python3 -m http.server 8000
 Then open http://localhost:8000. To play on your phone, open the same address using your computer's LAN IP while both devices are on the same Wi-Fi. You can also host it free on GitHub Pages.
 
 Handy URL options:
-- `?level=level1` or `?level=sandbox` skips the title screen.
+- `?level=tutorial`, `?level=level1` or `?level=sandbox` skips the title screen.
 - `?debug` shows physics bodies.
 
 ## Controls
@@ -39,6 +39,7 @@ Hold down + jump to drop through a catwalk.
 
 ## What's in v0.1
 
+- **Work Order #1000, "Calibration Rounds" (tutorial):** three buildings. In the pump building you verify, accidentally break, replace and calibrate a temp switch. In the treater building you test the PT and PSH, trip the treater, call it in, and smack open a stuck shutdown valve. At the aerial coolers you bump-test a vibration switch and turn down its sensitivity. Doors unlock as you go, and the truck follows you.
 - **Test Yard:** a movement and interaction sandbox with jump steps, a gap, two-stage ladders, catwalks, an ice rink, gusting wind, and a wind-free shed. It also has a frozen valve to smack, a sticky gauge to tap, a delicate transmitter to leave alone, and the temp gun and calibrator.
 - **Work Order #1001, "Cold Snap":** playable end to end. The operator radios in, then the work order card appears. You travel and investigate (findings get logged to the card), fix the fault, and call it in. You get stars and a stamp at the end, or an Incident Report if you smack the instrument that was telling the truth.
 

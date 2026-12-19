@@ -147,6 +147,36 @@ export function hideRadio() {
 }
 
 // ---------------------------------------------------------------------------
+// Objective line (top left): what to do next, used heavily by the tutorial
+// ---------------------------------------------------------------------------
+export function setObjective(text) {
+  const el = $('#objective');
+  if (!text) { el.classList.remove('show'); return; }
+  if (el.dataset.text !== text) {
+    el.dataset.text = text;
+    el.innerHTML = `<span class="obj-label">TO DO</span> ${esc(text)}`;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  }
+  el.classList.add('show');
+}
+
+// Name of a control for the current input type, e.g. key('wrench') -> "J" or "🔧".
+export function key(action) {
+  const touch = touchState.active;
+  const map = {
+    wrench: touch ? '🔧' : 'J',
+    interact: touch ? '✋' : 'E',
+    tool: touch ? 'tool button' : 'K',
+    switchTool: touch ? 'tool icon' : 'Q',
+    radio: touch ? '📻' : 'R',
+    jump: touch ? 'jump' : 'Space',
+  };
+  return map[action] || action;
+}
+
+// ---------------------------------------------------------------------------
 // Toasts (small notices such as a lost star)
 // ---------------------------------------------------------------------------
 export function toast(text, kind = 'info') {
@@ -244,6 +274,8 @@ export function showResult(result, { onRetry, onNext, onMenu, nextLabel }) {
   const s = result.stars || {};
   const body = result.failed
     ? `<div class="fail-reason">${esc(result.reason || '')}</div>`
+    : result.noStars
+    ? `<div class="fail-reason">Finished in ${fmtTime(result.time)}.</div>`
     : `
       ${star(s.root, 'Root cause found', s.rootWhy)}
       ${star(s.damage, 'No collateral damage', s.damageWhy)}

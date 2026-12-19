@@ -28,6 +28,7 @@ export class TitleScene extends Phaser.Scene {
     });
 
     showTitle([
+      { label: 'Work Order #1000: Calibration Rounds', sub: 'Tutorial. Gord sends you around the plant.', onClick: () => this.scene.start('Level', { levelId: 'tutorial' }) },
       { label: 'Work Order #1001: Cold Snap', sub: "Pump won't start. \"The temp switch is broken.\"", onClick: () => this.scene.start('Level', { levelId: 'level1' }) },
       { label: 'Test Yard', sub: 'Movement and tools sandbox', onClick: () => this.scene.start('Level', { levelId: 'sandbox' }) },
       { label: 'Work Orders #1002 to #1005', sub: 'Coming soon', disabled: true, onClick: () => {} },

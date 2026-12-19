@@ -662,6 +662,152 @@ function drawBrokenBits(ctx) {
   rect(ctx, COLORS.safetyRed, 9, 2, 1, 1);
 }
 
+
+// ---------------------------------------------------------------------------
+// Tutorial (Work Order #1000) art
+// ---------------------------------------------------------------------------
+function drawDoorLocked(ctx) {
+  drawDoorClosed(ctx);
+  rect(ctx, PAL.K, 4, 3, 8, 5);
+  rect(ctx, '#7a1c1c', 5, 4, 6, 3);
+  rect(ctx, COLORS.safetyRed, 6, 4, 4, 2); // red "locked" lamp
+}
+
+function drawExFan(ctx, frame) {
+  // 22 x 22 wall exhaust fan, face-on. frame 0: + blades, 1: x blades.
+  outlineBox(ctx, 0, 0, 22, 22, '#6d7f93');
+  const cx = 11, cy = 11;
+  for (let y = 0; y < 22; y++) for (let x = 0; x < 22; x++) {
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+    if (d < 9.5) rect(ctx, d > 8.5 ? PAL.K : '#2a313b', x, y, 1, 1);
+  }
+  ctx.fillStyle = '#c7d0d9';
+  for (let i = -7; i <= 7; i++) {
+    if (Math.abs(i) < 2) continue;
+    if (frame === 0) { ctx.fillRect(cx + i, cy - 1, 1, 2); ctx.fillRect(cx - 1, cy + i, 2, 1); }
+    else { ctx.fillRect(cx + i - 1, cy + i - 1, 2, 2); ctx.fillRect(cx + i - 1, cy - i - 1, 2, 2); }
+  }
+  rect(ctx, COLORS.safetyYellow, cx - 2, cy - 2, 4, 4);
+}
+
+function drawTreater(ctx) {
+  // 176 x 56 horizontal treater: capsule vessel on two saddles, firebox at the left end.
+  const W = 176, cy = 24, R = 20, x1 = 26, x2 = 150;
+  const inside = (x, y) => {
+    if (y < cy - R || y > cy + R) return false;
+    if (x >= x1 && x <= x2) return true;
+    const c = x < x1 ? x1 : x2;
+    return Math.hypot(x - c, y - cy) <= R;
+  };
+  // saddles first
+  for (const sx of [42, 122]) { outlineBox(ctx, sx, 36, 14, 20, '#4a5562'); rect(ctx, '#3a4350', sx + 1, 50, 12, 5); }
+  for (let y = 0; y < 56; y++) for (let x = 0; x < W; x++) {
+    if (!inside(x, y)) continue;
+    const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+    let c = '#b9c4cf';
+    if (y < cy - 13) c = '#dbe2e8';
+    if (y > cy + 10) c = '#93a0ad';
+    rect(ctx, edge ? PAL.K : c, x, y, 1, 1);
+  }
+  // weld seams and a name plate
+  for (const wx of [x1, 88, x2]) for (let y = cy - R + 2; y <= cy + R - 2; y++) rect(ctx, '#8794a1', wx, y, 1, 1);
+  outlineBox(ctx, 70, 14, 30, 10, '#e9edf2');
+  rect(ctx, PAL.K, 73, 17, 10, 1); rect(ctx, PAL.K, 73, 20, 20, 1);
+  // nozzles on top
+  outlineBox(ctx, 108, 0, 8, 6, '#9aa5b1');
+  outlineBox(ctx, 56, 1, 6, 5, '#9aa5b1');
+  // firebox at the left end, window glow is drawn live
+  outlineBox(ctx, 0, 16, 16, 20, '#4a5562');
+  rect(ctx, PAL.K, 3, 21, 9, 9);
+  // stack
+  outlineBox(ctx, 4, 0, 6, 17, '#5d6b7a');
+}
+
+function drawPsh(ctx) {
+  // 12 x 16 high-pressure switch: red cap, grey body, stem.
+  outlineBox(ctx, 1, 2, 10, 9, '#d5dae0');
+  outlineBox(ctx, 2, 0, 8, 3, COLORS.safetyRed);
+  rect(ctx, PAL.K, 3, 5, 6, 3);
+  rect(ctx, '#ffffff', 4, 6, 4, 1);
+  rect(ctx, PAL.K, 5, 11, 2, 5);
+  rect(ctx, '#9aa5b1', 5, 11, 1, 5);
+}
+
+function drawSdv(ctx, open) {
+  // 20 x 26 actuated shutdown valve on a pipe, with an open/closed indicator on top.
+  rect(ctx, PAL.K, 0, 19, 20, 7);
+  rect(ctx, '#9aa5b1', 0, 20, 20, 5);
+  rect(ctx, '#c7d0d9', 0, 20, 20, 1);
+  outlineBox(ctx, 5, 15, 10, 11, '#6d7f93');
+  rect(ctx, PAL.K, 9, 10, 2, 6);
+  outlineBox(ctx, 2, 4, 16, 7, COLORS.safetyYellow);
+  rect(ctx, '#b8951f', 3, 9, 14, 1);
+  // indicator: green bar along the pipe = OPEN, red bar across = CLOSED
+  outlineBox(ctx, 5, 0, 10, 5, '#2a313b');
+  if (open) rect(ctx, '#6dff7a', 6, 2, 8, 1);
+  else { rect(ctx, '#ff3b3b', 9, 1, 2, 3); rect(ctx, '#ff3b3b', 7, 2, 6, 1); }
+}
+
+function drawBeacon(ctx, on) {
+  // 8 x 8 amber beacon on a wall bracket.
+  rect(ctx, PAL.K, 1, 6, 6, 2);
+  rect(ctx, PAL.K, 1, 1, 6, 6);
+  rect(ctx, on ? '#ffd27a' : '#8a5a1c', 2, 2, 4, 4);
+  if (on) rect(ctx, '#fff4d6', 3, 2, 1, 2);
+}
+
+function drawCooler(ctx) {
+  // 224 x 96 aerial cooler sitting on its deck: finned tube bundle, plenum, two fans, motors.
+  const W = 224;
+  // tube bundle
+  outlineBox(ctx, 0, 0, W, 30, '#8d98a3');
+  for (let y = 3; y < 28; y += 3) rect(ctx, '#b9c4cf', 10, y, W - 20, 1);
+  for (let x = 12; x < W - 12; x += 2) rect(ctx, '#7b8692', x, 2, 1, 26);
+  outlineBox(ctx, 0, 0, 12, 30, '#6d7f93');      // headers
+  outlineBox(ctx, W - 12, 0, 12, 30, '#6d7f93');
+  for (let y = 4; y < 28; y += 5) { rect(ctx, PAL.K, 4, y, 3, 2); rect(ctx, PAL.K, W - 8, y, 3, 2); }
+  // plenum
+  for (let y = 30; y < 44; y++) {
+    const inset = Math.floor((y - 30) * 0.8);
+    rect(ctx, y === 43 ? PAL.K : '#5d6b7a', 10 + inset, y, W - 20 - inset * 2, 1);
+    rect(ctx, PAL.K, 10 + inset, y, 1, 1);
+    rect(ctx, PAL.K, W - 11 - inset, y, 1, 1);
+  }
+  // fan rings (blades drawn live) and drive shafts to the motors
+  for (const fx of [56, 168]) {
+    outlineBox(ctx, fx - 40, 44, 80, 8, '#4a5562');
+    rect(ctx, '#2a313b', fx - 38, 46, 76, 4);
+    rect(ctx, PAL.K, fx - 1, 52, 3, 28);
+    rect(ctx, '#9aa5b1', fx, 52, 1, 28);
+    outlineBox(ctx, fx - 10, 78, 20, 18, '#3c8fd6'); // motor
+    for (let x = fx - 8; x < fx + 8; x += 2) rect(ctx, '#2f6fb0', x, 80, 1, 14);
+  }
+}
+
+function drawVibSwitch(ctx) {
+  // 12 x 14 vibration switch: dark box, red reset button, little window.
+  outlineBox(ctx, 0, 3, 12, 11, '#3c4654');
+  rect(ctx, '#56606e', 1, 4, 10, 1);
+  outlineBox(ctx, 4, 0, 4, 4, COLORS.safetyRed);
+  outlineBox(ctx, 2, 6, 8, 5, '#c9f0ff');
+  rect(ctx, PAL.K, 5, 7, 1, 3); // dial pointer
+}
+
+export function generateTutorialArt(scene) {
+  canvasTexture(scene, 'door_locked', 16, 32, drawDoorLocked);
+  canvasTexture(scene, 'exfan', 22, 22, (c) => drawExFan(c, 0));
+  canvasTexture(scene, 'exfan_b', 22, 22, (c) => drawExFan(c, 1));
+  canvasTexture(scene, 'treater', 176, 56, drawTreater);
+  canvasTexture(scene, 'psh', 12, 16, drawPsh);
+  canvasTexture(scene, 'sdv_open', 20, 26, (c) => drawSdv(c, true));
+  canvasTexture(scene, 'sdv_closed', 20, 26, (c) => drawSdv(c, false));
+  canvasTexture(scene, 'beacon', 8, 8, (c) => drawBeacon(c, false));
+  canvasTexture(scene, 'beacon_on', 8, 8, (c) => drawBeacon(c, true));
+  canvasTexture(scene, 'cooler', 224, 96, drawCooler);
+  canvasTexture(scene, 'vibswitch', 12, 14, drawVibSwitch);
+  for (const key of ['door_locked', 'exfan', 'treater', 'psh', 'sdv_open', 'sdv_closed', 'vibswitch']) makeOutline(scene, key);
+}
+
 // ---------------------------------------------------------------------------
 // Backgrounds
 // ---------------------------------------------------------------------------
@@ -776,6 +922,7 @@ export function generateArt(scene) {
     'valve', 'valve_stuck', 'gauge', 'transmitter', 'truck']) {
     makeOutline(scene, key);
   }
+  generateTutorialArt(scene);
 }
 
 // Draws a gauge needle with crisp pixels. frac 0..1 sweeps from bottom-left, over the top, to bottom-right.
