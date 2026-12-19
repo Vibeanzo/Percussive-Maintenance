@@ -313,48 +313,160 @@ function outlineBox(ctx, x, y, w, h, fill, stroke = PAL.K) {
   rect(ctx, fill, x + 1, y + 1, w - 2, h - 2);
 }
 
-function drawTruck(ctx) {
-  // 84 x 42 white service pickup with a utility box, facing right, amber beacon on the cab.
-  const K = PAL.K;
-  // utility box with compartment doors
-  outlineBox(ctx, 1, 10, 46, 21, '#e9edf2');
-  for (const x of [3, 17, 31]) {
-    outlineBox(ctx, x, 13, 13, 12, '#dde3ea');
-    rect(ctx, '#9aa5b1', x + 10, 18, 2, 2); // T-handle
+// PM Instrumentation service truck: white crew-cab pickup facing right, amber
+// light bar, yellow stripe and blue swoosh, door logo, bed rack with toolboxes,
+// hose reel and an orange whip flag. 168 x 72.
+// mode: 'park' | 'door' (driver door open) | 'drive' / 'drive2' (tech at the wheel; wheels turn)
+export const TRUCK_W = 168;
+export const TRUCK_H = 72;
+const TRUCK_WHEELS = [36, 128]; // wheel centres (x); they sit on the bottom row
+const TRUCK_DOOR_X = 112;        // where the tech climbs in, from the truck's left edge
+
+function disc(ctx, color, cx, cy, r) {
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      if (dx * dx + dy * dy <= r * r) rect(ctx, color, x, y, 1, 1);
+    }
   }
-  rect(ctx, '#c9d1d9', 2, 27, 44, 3);
-  // ladder rack on the box
-  rect(ctx, K, 3, 6, 42, 1);
-  rect(ctx, COLORS.safetyYellow, 3, 5, 42, 1);
-  for (const x of [5, 23, 42]) rect(ctx, K, x, 6, 1, 4);
-  // cab
-  outlineBox(ctx, 46, 5, 22, 26, '#e9edf2');
-  rect(ctx, K, 56, 5, 1, 13);
-  outlineBox(ctx, 57, 7, 11, 10, '#7fb8e0');
-  rect(ctx, '#bfe3f7', 58, 8, 4, 3);
-  outlineBox(ctx, 47, 7, 9, 10, '#7fb8e0');
-  rect(ctx, '#9aa5b1', 53, 19, 3, 1); // door handle
-  // hood
-  outlineBox(ctx, 67, 15, 16, 16, '#e9edf2');
-  rect(ctx, COLORS.safetyOrange, 80, 18, 3, 3); // marker light
-  rect(ctx, '#596472', 79, 27, 5, 5); // bumper
-  // company stripe
-  rect(ctx, '#2e6fdc', 2, 23, 80, 3);
-  // beacon
-  outlineBox(ctx, 52, 1, 8, 5, COLORS.safetyOrange);
-  rect(ctx, '#ffd9a3', 53, 2, 3, 1);
-  // wheels
-  for (const wx of [8, 62]) {
-    rect(ctx, K, wx - 1, 26, 16, 16);
-    rect(ctx, '#2d2f3a', wx, 27, 14, 14);
-    rect(ctx, '#9aa5b1', wx + 4, 31, 6, 6);
-    rect(ctx, '#5b6573', wx + 6, 33, 2, 2);
-  }
-  // snow on the roof, box and hood
-  rect(ctx, COLORS.snow, 47, 4, 20, 2);
-  rect(ctx, COLORS.snow, 2, 9, 44, 1);
-  rect(ctx, COLORS.snow, 68, 14, 14, 1);
 }
+
+const PM_GLYPHS = {
+  P: ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X....', 'X....', 'X....'],
+  M: ['X...X', 'XX.XX', 'X.X.X', 'X...X', 'X...X', 'X...X', 'X...X'],
+};
+function drawPmLogo(ctx, x, y) {
+  const navy = '#1b2a6b';
+  ['P', 'M'].forEach((ch, n) => PM_GLYPHS[ch].forEach((row, r) => {
+    [...row].forEach((c, k) => { if (c === 'X') rect(ctx, navy, x + n * 7 + k, y + r, 2, 1); }); // bold
+  }));
+  // yellow crescent sweeping round the letters
+  const Y = COLORS.safetyYellow;
+  for (const [dx, dy] of [[14, -1], [15, 0], [16, 1], [16, 2], [17, 3], [16, 4], [16, 5], [15, 6], [14, 7], [15, -1], [16, 0], [17, 1], [17, 2], [18, 3], [17, 4], [17, 5], [16, 6]]) rect(ctx, Y, x + dx, y + dy, 1, 1);
+  rect(ctx, '#5b6573', x, y + 9, 19, 1); // "INSTRUMENTATION"
+}
+
+function drawTruckWheel(ctx, cx, turn) {
+  const cy = TRUCK_H - 12;
+  disc(ctx, PAL.K, cx, cy, 12);
+  disc(ctx, '#2a2a30', cx, cy, 11);
+  // knobby tread with mud caked on the lower half
+  for (let a = 0; a < 16; a++) {
+    const t = (a / 16) * Math.PI * 2 + (turn ? Math.PI / 16 : 0);
+    const x = Math.round(cx - 0.5 + Math.cos(t) * 10), y = Math.round(cy - 0.5 + Math.sin(t) * 10);
+    rect(ctx, Math.sin(t) > 0.2 ? '#7a5634' : '#3c3c44', x, y, 1, 1);
+  }
+  disc(ctx, '#5b6573', cx, cy, 6.5);
+  disc(ctx, '#b4bcc6', cx, cy, 5.5);
+  disc(ctx, '#7d8794', cx, cy, 2.5);
+  for (let a = 0; a < 5; a++) {
+    const t = (a / 5) * Math.PI * 2 + (turn ? Math.PI / 5 : 0);
+    rect(ctx, '#2a2a30', Math.round(cx - 0.5 + Math.cos(t) * 4), Math.round(cy - 0.5 + Math.sin(t) * 4), 1, 1);
+  }
+}
+
+function drawTruck(ctx, mode = 'park') {
+  const K = PAL.K;
+  const WHITE = '#eef1f4', SHADE = '#c7cfd8', GLASS = '#2b3d55', GLASS_HI = '#5f7896';
+  const Y = COLORS.safetyYellow, BLUE = '#2456c8';
+
+  // --- bed rack and cargo (behind the bed walls) ---
+  rect(ctx, K, 8, 13, 56, 3);            // top rail
+  rect(ctx, '#8a929c', 9, 14, 54, 1);
+  for (const x of [8, 34, 61]) { rect(ctx, K, x, 13, 3, 22); rect(ctx, '#8a929c', x + 1, 14, 1, 20); }
+  outlineBox(ctx, 36, 18, 24, 17, '#aab2bc');                    // diamond-plate box
+  for (let yy = 20; yy < 34; yy += 3) for (let xx = 38 + (yy % 2); xx < 58; xx += 3) rect(ctx, '#d6dce2', xx, yy, 1, 1);
+  outlineBox(ctx, 21, 24, 14, 11, COLORS.safetyRed);              // red toolbox
+  rect(ctx, '#ff7a7a', 22, 25, 12, 1);
+  rect(ctx, K, 25, 22, 6, 2); rect(ctx, '#5b6573', 26, 22, 4, 1);
+  disc(ctx, K, 15, 29, 6.5); disc(ctx, '#e0b020', 15, 29, 5.5);    // hose reel
+  disc(ctx, '#a07810', 15, 29, 3); disc(ctx, K, 15, 29, 1.5);
+  rect(ctx, '#3a3a40', 54, 0, 1, 20);                              // whip
+  for (let r = 0; r < 7; r++) rect(ctx, COLORS.safetyOrange, 55, 1 + r, 9 - Math.abs(3 - r) * 2, 1); // flag
+
+  // --- body ---
+  outlineBox(ctx, 2, 34, 66, 24, WHITE);                 // bed side
+  rect(ctx, SHADE, 3, 50, 64, 7);
+  rect(ctx, K, 2, 34, 66, 1);
+  // cab with the roof and windshield slope
+  outlineBox(ctx, 66, 16, 56, 42, WHITE);
+  // raked windshield between the roof and the hood
+  for (let r = 0; r < 14; r++) {
+    const w = Math.floor(r * 0.6) + 1;
+    rect(ctx, r < 6 ? GLASS_HI : GLASS, 121, 16 + r, w, 1);
+    rect(ctx, K, 121 + w, 16 + r, 1, 1);
+  }
+  rect(ctx, K, 121, 16, 1, 15);
+  rect(ctx, SHADE, 67, 50, 54, 7);
+  // hood
+  outlineBox(ctx, 122, 30, 44, 28, WHITE);
+  rect(ctx, K, 122, 30, 44, 1);
+  rect(ctx, SHADE, 123, 50, 42, 7);
+  rect(ctx, '#ffffff', 124, 31, 30, 1);                  // hood highlight
+  // windows
+  outlineBox(ctx, 74, 19, 23, 13, GLASS);
+  outlineBox(ctx, 99, 19, 20, 13, GLASS);
+  rect(ctx, GLASS_HI, 76, 21, 6, 1); rect(ctx, GLASS_HI, 76, 22, 3, 1);
+  rect(ctx, GLASS_HI, 101, 21, 5, 1);
+  // door seams and handles
+  rect(ctx, K, 97, 19, 2, 38);
+  rect(ctx, K, 121, 32, 1, 25);
+  rect(ctx, '#5b6573', 89, 40, 5, 2);
+  rect(ctx, '#5b6573', 113, 40, 5, 2);
+  // stripes and logo
+  rect(ctx, Y, 3, 36, 162, 2);
+  rect(ctx, '#c9a400', 3, 38, 162, 1);
+  for (let x = 40; x < 98; x++) {
+    const thick = x < 50 ? 1 : 2;
+    rect(ctx, BLUE, x, 52 - Math.floor((x - 40) / 20), 1, thick);
+  }
+  drawPmLogo(ctx, 77, 40);
+  // mirror, light bar
+  outlineBox(ctx, 122, 27, 6, 7, '#3a3f48');
+  outlineBox(ctx, 82, 11, 30, 6, '#ff9f1a');
+  for (let x = 84; x < 110; x += 4) rect(ctx, '#ffe08a', x, 12, 2, 2);
+  // lights, grille, bumpers
+  rect(ctx, K, 1, 37, 5, 11); rect(ctx, COLORS.safetyRed, 2, 38, 3, 9); rect(ctx, '#ff9a9a', 2, 38, 1, 3);
+  outlineBox(ctx, 157, 33, 9, 8, '#fff2b0'); rect(ctx, '#ffffff', 158, 34, 3, 2);
+  outlineBox(ctx, 160, 41, 7, 10, '#2a2f38');
+  for (let y = 43; y < 50; y += 2) rect(ctx, '#6d7682', 161, y, 5, 1);
+  outlineBox(ctx, 148, 54, 20, 6, '#6d7682');
+  outlineBox(ctx, 0, 54, 12, 6, '#6d7682');
+  // rocker panel and step
+  rect(ctx, K, 66, 57, 56, 3); rect(ctx, '#3a3f48', 70, 58, 48, 1);
+  // wheel arches (dark flares) with mud splatter around them
+  for (const wx of TRUCK_WHEELS) {
+    disc(ctx, K, wx, TRUCK_H - 12, 14.5);
+    disc(ctx, '#1c1d22', wx, TRUCK_H - 12, 13.5);
+  }
+  for (const [x, y] of [[18, 52], [22, 55], [52, 54], [56, 51], [110, 55], [114, 52], [144, 53], [140, 56], [150, 50]]) rect(ctx, '#8a6a48', x, y, 2, 1);
+  // snow on the roof, hood and rack
+  rect(ctx, COLORS.snow, 67, 15, 14, 1); rect(ctx, COLORS.snow, 113, 15, 7, 1);
+  rect(ctx, COLORS.snow, 124, 29, 26, 1);
+  rect(ctx, COLORS.snow, 9, 12, 24, 1);
+
+  // --- driver door / driver ---
+  if (mode === 'door') {
+    rect(ctx, '#20242c', 99, 19, 22, 38);               // open doorway: dark cab
+    rect(ctx, '#4a3a30', 101, 36, 12, 10);              // seat
+    rect(ctx, '#5b4a3e', 101, 28, 4, 10);
+    outlineBox(ctx, 121, 18, 9, 40, WHITE);             // door swung toward us at the hinge
+    rect(ctx, GLASS, 122, 20, 7, 12);
+    rect(ctx, Y, 122, 36, 7, 2);
+  }
+  if (mode === 'drive' || mode === 'drive2') {
+    // the tech at the wheel: hard hat, glasses, beard
+    disc(ctx, K, 108, 27, 6.5);
+    disc(ctx, '#0868e8', 108, 27, 5.5);
+    rect(ctx, '#58a8f8', 105, 23, 3, 1);
+    rect(ctx, K, 101, 26, 15, 2);
+    rect(ctx, '#f4a468', 104, 28, 9, 4);
+    rect(ctx, '#2c2c36', 107, 28, 6, 1);
+    rect(ctx, '#64341a', 104, 30, 9, 2);
+  }
+  for (const wx of TRUCK_WHEELS) drawTruckWheel(ctx, wx, mode === 'drive2');
+}
+export { TRUCK_DOOR_X };
 
 function drawDoorClosed(ctx) {
   // 16 x 48 steel man-door, face-on.
@@ -761,7 +873,10 @@ export function generateArt(scene) {
   canvasTexture(scene, 'plant', 420, GAME_HEIGHT, drawPlant);
 
   // Props and interactables.
-  canvasTexture(scene, 'truck', 84, 42, drawTruck);
+  canvasTexture(scene, 'truck', TRUCK_W, TRUCK_H, (c) => drawTruck(c, 'park'));
+  canvasTexture(scene, 'truck_door', TRUCK_W, TRUCK_H, (c) => drawTruck(c, 'door'));
+  canvasTexture(scene, 'truck_drive', TRUCK_W, TRUCK_H, (c) => drawTruck(c, 'drive'));
+  canvasTexture(scene, 'truck_drive2', TRUCK_W, TRUCK_H, (c) => drawTruck(c, 'drive2'));
   canvasTexture(scene, 'door_closed', 16, 48, drawDoorClosed);
   canvasTexture(scene, 'door_open', 16, 48, drawDoorOpen);
   canvasTexture(scene, 'door_panel_a', 12, 48, (c) => drawDoorPanel(c, 6));

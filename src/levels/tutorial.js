@@ -19,7 +19,7 @@ import { sfx } from '../systems/audio.js';
 import { key } from '../ui/hud.js';
 
 const T = TILE;
-const TRUCK_STOPS = [5, 34.5, 73.6];
+const TRUCK_STOPS = [5.5, 34.5, 74];
 
 export default {
   id: 'tutorial',
@@ -358,7 +358,7 @@ export default {
     sc.addFinding('vibcal', 'Turned down vibration sensitivity and reset. Cooler running.');
     sc.setObjective(null);
     sc.time.delayedCall(1800, () => {
-      sc.radio('Cooler\'s back up! That\'s your rounds done. Good work. Hang onto your radio, I\'ve got a real one coming in...');
+      sc.radio('Cooler\'s back up! That\'s your rounds done. Good work. Head back to the truck. Hang onto your radio, I\'ve got a real one coming in...');
       sc.complete();
     });
   },
@@ -376,8 +376,7 @@ export default {
       ease: 'Sine.easeInOut',
       onUpdate: () => { truck.y = 12 * T + (Math.floor(sc.time.now / 90) % 2); },
       onComplete: () => {
-        truck.y = 12 * T;
-        truck.setDepth(14);
+        truck.y = 12 * T; // stays on the back road, behind the buildings
         truck.enabled = true;
       },
     });

@@ -68,7 +68,7 @@ Copy `src/levels/level1.js` and register it in `src/levels/index.js`. A level ha
 - `interiors`: indoor rectangles in tiles. Indoors there's no wind, sound is muffled, and the back wall is drawn.
 - `workOrder`: the card text and par time.
 - `create(scene)`: places props and interactables with `scene.addInteractable(x, y, texture, {inspect, smack, tap, useTool, fragile})`.
-- `update(scene, dt)` for live logic, and `callIn(scene)` for the Confirm step.
+- `update(scene, dt)` for live logic, and `callIn(scene)` for the Confirm step. Call `scene.complete()` when the fix is confirmed; the player then drives off in the level's truck (an interactable with the `truck` texture) to see the result.
 
 Inside handlers, use `scene.think()`, `scene.radio()`, `scene.addFinding()`, `scene.penalize('damage'|'guess'|'time')`, `scene.fail()` and `scene.complete()`.
 

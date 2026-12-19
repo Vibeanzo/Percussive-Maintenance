@@ -32,6 +32,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.onIce = false;
     this.indoors = false;
     this.frozen = false; // input locked (cutscenes, modals)
+    this.cutscene = false; // the scene moves and animates him (e.g. climbing into the truck)
 
     this.wrenchHeld = 0;
     this.wrenchTapFired = false;
@@ -66,6 +67,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   update(dt, controls, wind) {
+    if (this.cutscene) return;
     const body = this.body;
     const cx = body.center.x;
     const bottom = body.bottom;

@@ -5,7 +5,7 @@
 // Level-specific logic lives in src/levels/*.js (see level1.js for the API).
 
 import { GAME_WIDTH, GAME_HEIGHT, TILE, MOVE, WRENCH, INTERACT_RANGE, OPERATOR } from '../config.js';
-import { TILES } from '../art/sprites.js';
+import { TILES, TRUCK_DOOR_X } from '../art/sprites.js';
 import { Player } from '../entities/Player.js';
 import { Interactable } from '../entities/Interactable.js';
 import { Controls } from '../systems/controls.js';
@@ -43,6 +43,8 @@ export class LevelScene extends Phaser.Scene {
     this.elapsed = 0;
     this.running = false;
     this.ended = false;
+    this.workDone = false; // fix confirmed; waiting to drive off
+    this.truck = null;
     this.findings = [];
     this.score = { guess: false, damage: false, notes: [], damaged: new Set() };
     this.interactables = [];
@@ -217,6 +219,7 @@ export class LevelScene extends Phaser.Scene {
   addInteractable(tx, ty, texture, opts) {
     const obj = new Interactable(this, tx * TILE, ty * TILE, texture, opts);
     this.interactables.push(obj);
+    if (texture === 'truck') this.truck = obj; // the job ends back here
     return obj;
   }
 
@@ -330,12 +333,11 @@ export class LevelScene extends Phaser.Scene {
     });
   }
 
+  // The fix is confirmed: stop the clock and score it, then the tech heads
+  // back to the truck. The result card shows once they drive off.
   complete() {
-    if (this.ended) return;
-    this.ended = true;
-    this.running = false;
-    this.controls.enabled = false;
-    this.player.frozen = true;
+    if (this.ended || this.workDone) return;
+    this.workDone = true;
     const L = this.level;
     const wo = L.workOrder;
     const stars = L.noStars ? null : {
@@ -345,15 +347,83 @@ export class LevelScene extends Phaser.Scene {
       damageWhy: this.score.damage ? 'Broke or swapped something that was fine' : '',
       time: this.elapsed <= wo.par,
     };
+    this.pendingResult = {
+      failed: false, noStars: !!L.noStars, number: wo.number, title: L.title, stars, time: this.elapsed, par: wo.par,
+      stamp: L.stamp, lesson: L.lesson, notes: this.score.notes,
+    };
     if (L.onComplete) L.onComplete(this);
     sfx('good');
-    this.time.delayedCall(4200, () => {
-      hud.showResult({
-        failed: false, noStars: !!L.noStars, number: wo.number, title: L.title, stars, time: this.elapsed, par: wo.par,
-        stamp: L.stamp, lesson: L.lesson, notes: this.score.notes,
-      }, this.resultHandlers(true));
+    if (!this.truck) { this.time.delayedCall(4200, () => this.finish()); return; }
+    this.time.delayedCall(2600, () => {
+      if (!this.ended) this.setObjective(`Job's done. Head back to the truck and ${hud.key('interact')} to drive off`);
     });
   }
+
+  // Climb into the truck and drive off; then show the result.
+  driveOff() {
+    if (this.ended) return;
+    this.ended = true;
+    this.running = false;
+    this.controls.enabled = false;
+    const p = this.player;
+    p.frozen = true;
+    p.cutscene = true; // the scene animates him now
+    p.body.setVelocity(0, 0);
+    this.setObjective(null);
+    hud.hideThought();
+    setHandVisible(false);
+    if (this.focus) { this.focus.setHighlight(false); this.focus = null; }
+    const t = this.truck;
+    t.enabled = false;
+    if (t.hl) t.hl.setVisible(false);
+    const doorX = t.x - t.width / 2 + TRUCK_DOOR_X;
+    t.setTexture('truck_door');
+    sfx('door');
+    p.setFacing(doorX >= p.x ? 1 : -1);
+    p.play('walk', true);
+    this.tweens.add({
+      targets: p, x: doorX, duration: Math.min(500, Math.abs(doorX - p.x) * 6 + 120),
+      onUpdate: () => p.body.updateFromGameObject(),
+      onComplete: () => {
+        p.setVisible(false);
+        p.wrench.setVisible(false);
+        p.body.enable = false;
+        this.time.delayedCall(250, () => { t.setTexture('truck_drive'); sfx('door'); });
+        this.time.delayedCall(800, () => this.driveAway(t));
+      },
+    });
+  }
+
+  driveAway(t) {
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.setBounds(0, cam.getBounds().y, this.worldW + 400, cam.getBounds().height);
+    cam.startFollow(t, true, 0.08, 0.08);
+    const dust = this.add.particles(0, 0, 'puff', {
+      lifespan: 700, speed: { min: 10, max: 40 }, angle: { min: 180, max: 230 }, gravityY: -20,
+      scale: { start: 1.2, end: 0.2 }, alpha: { start: 0.7, end: 0 }, tint: 0xb89a7a, emitting: false,
+    }).setDepth(t.depth + 1);
+    const startX = t.x;
+    let wheel = 0;
+    this.tweens.add({
+      targets: t, x: startX + 520, duration: 3000, ease: 'Quad.easeIn',
+      onUpdate: () => {
+        const turn = Math.floor((t.x - startX) / 6) % 2;
+        if (turn !== wheel) { wheel = turn; t.setTexture(turn ? 'truck_drive2' : 'truck_drive'); }
+        if (Math.random() < 0.5) dust.emitParticleAt(t.x - t.width / 2 + 30, t.y - 2, 1);
+      },
+    });
+    this.time.delayedCall(2600, () => this.finish());
+  }
+
+  finish() {
+    this.ended = true;
+    this.running = false;
+    this.controls.enabled = false;
+    this.player.frozen = true;
+    hud.showResult(this.pendingResult, this.resultHandlers(true));
+  }
+
 
   resultHandlers(passed) {
     const next = nextLevelId(this.levelId);
@@ -388,6 +458,7 @@ export class LevelScene extends Phaser.Scene {
   onInteract() {
     const o = this.focus;
     if (!o) return;
+    if (this.workDone && o === this.truck) { this.driveOff(); return; }
     if (o.broken && o.opts.brokenText) { this.think(o.opts.brokenText); return; }
     if (!o.run('inspect', this)) this.think(`It's a ${o.name}.`);
   }
@@ -489,6 +560,7 @@ export class LevelScene extends Phaser.Scene {
   callIn() {
     if (!this.running || this.ended || this.callInBusy) return;
     if (!this.level.callIn) return;
+    if (this.workDone) { this.think('Job\'s done. Back to the truck.'); return; }
     this.callInBusy = true;
     this.time.delayedCall(1200, () => { this.callInBusy = false; });
     hud.radio(`${OPERATOR.name}, give it a try now.`, { who: 'You', role: 'Instrument Tech' });
@@ -576,7 +648,7 @@ export class LevelScene extends Phaser.Scene {
 
     if (this.level.update) this.level.update(this, dt);
 
-    if (this.running) {
+    if (this.running && !this.workDone) {
       this.elapsed += dt;
       hud.setTimer(this.elapsed, this.level.workOrder?.par);
     }

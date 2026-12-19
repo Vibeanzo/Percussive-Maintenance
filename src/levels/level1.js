@@ -92,7 +92,7 @@ export default {
     pipes.fillStyle(0x6f7b88).fillRect(71 * TILE - 1, 48, 2, 80);
 
     // --- Interactables ---------------------------------------------------
-    scene.addInteractable(3.5, 12, 'truck', {
+    scene.addInteractable(5.5, 12, 'truck', {
       name: 'truck',
       depth: 14,
       inspect: 'My truck. Spare parts, cold coffee, and a heater that actually works.',
