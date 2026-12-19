@@ -234,12 +234,12 @@ function span(g, y, x0, x1, fill) {
   for (let x = x0 + 1; x < x1; x++) put(g, x, y, typeof fill === 'function' ? fill(x) : fill);
 }
 
-// A thick sleeve from the shoulder straight up to a glove at gloveTop.
+// A sleeve from the shoulder straight up to a glove at gloveTop.
 function sleeve(g, x0, gloveTop, shoulderY) {
-  const w = 6; // outline + 4 + outline
+  const w = 5; // outline + 3 + outline
   for (let x = x0; x < x0 + w; x++) put(g, x, gloveTop - 1, 'K');
   for (let y = gloveTop; y < gloveTop + 4; y++) span(g, y, x0, x0 + w - 1, (x) => (x === x0 + 1 ? 'v' : 'G'));
-  put(g, x0 + 2, gloveTop + 4, 'K'); put(g, x0 + 3, gloveTop + 4, 'K'); // knuckle line
+  put(g, x0 + 2, gloveTop + 4, 'K'); // knuckle line
   const cuff = gloveTop + 5;
   for (let y = cuff; y <= shoulderY; y++) {
     const band = y - cuff;
@@ -256,34 +256,36 @@ function backLeg(g, x0, lift) {
 
 function climbFrame() {
   const g = blank();
+  // Kept about as wide as the front view so he fits the ladder: arms tucked
+  // in beside the body, the hat brim the widest part.
   // Legs: the left one straight, the right knee up on a rung.
-  backLeg(g, CX - 8, 0);
-  backLeg(g, CX + 1, 4);
+  backLeg(g, CX - 7, 0);
+  backLeg(g, CX, 4);
   // Arms behind the torso edges: left reaches high, right grabs at head height.
-  sleeve(g, CX - 15, 2, 22);
-  sleeve(g, CX + 9, 10, 22);
-  // Torso: broad shoulders tapering a touch to the hips, hi-vis X, belt band.
+  sleeve(g, CX - 11, 2, 22);
+  sleeve(g, CX + 6, 10, 22);
+  // Torso: shoulders, hi-vis X, belt band.
   for (let y = 18; y <= LEG_TOP; y++) {
-    const half = y < 20 ? 10 - (20 - y) : y > 29 ? 9 : 10;
+    const half = y === 18 ? 6 : 7;
     const x0 = CX - half, x1 = CX + half - 1;
-    const yy = y - 20;
+    const yy = y - 19;
     span(g, y, x0, x1, (x) => {
-      const dl = x - (x0 + 2), dr = (x1 - 2) - x;
+      const dl = x - (x0 + 1), dr = (x1 - 1) - x;
       if (y >= 27 && y <= 29) return y === 28 ? 'v' : 'Y';
-      if (yy >= 0 && yy <= 6 && (dl === yy || dl === yy + 1 || dr === yy || dr === yy + 1)) return 'Y';
-      if (x === x0 + 1) return 'd';
-      if (x === x1 - 1) return 'd';
+      if (yy >= 0 && yy <= 5 && (dl === yy || dr === yy)) return 'Y';
+      if (yy > 5 && yy <= 7 && (x === CX - 1 || x === CX)) return 'Y';
+      if (x === x0 + 1 || x === x1 - 1) return 'd';
       return 'B';
     });
   }
-  span(g, LEG_TOP, CX - 9, CX + 8, (x) => (x === CX - 1 || x === CX ? 'K' : 'd'));
+  span(g, LEG_TOP, CX - 7, CX + 6, (x) => (x === CX - 1 || x === CX ? 'K' : 'd'));
   // Neck and the back of the head: brown hair, ears either side.
-  for (let y = 15; y <= 17; y++) span(g, y, CX - 4, CX + 3, 'S');
-  for (let y = 10; y <= 15; y++) span(g, y, CX - 6, CX + 5, (x) => (y === 14 && x > CX - 4 && x < CX + 3 ? 'R' : 'r'));
-  span(g, 12, CX - 8, CX - 6, 'S'); span(g, 13, CX - 8, CX - 6, 'S');
-  span(g, 12, CX + 5, CX + 7, 'S'); span(g, 13, CX + 5, CX + 7, 'S');
-  // Hard hat: dome, ridge, and the wide brim.
-  const hat = [3, 5, 7, 8, 9, 9, 10, 10, 10];
+  for (let y = 15; y <= 17; y++) span(g, y, CX - 3, CX + 2, 'S');
+  for (let y = 10; y <= 15; y++) span(g, y, CX - 5, CX + 4, (x) => (y === 14 && x > CX - 3 && x < CX + 2 ? 'R' : 'r'));
+  span(g, 12, CX - 7, CX - 5, 'S'); span(g, 13, CX - 7, CX - 5, 'S');
+  span(g, 12, CX + 4, CX + 6, 'S'); span(g, 13, CX + 4, CX + 6, 'S');
+  // Hard hat: dome, ridge, and the brim.
+  const hat = [3, 4, 5, 6, 7, 7, 7, 7, 7];
   hat.forEach((half, y) => span(g, y, CX - half, CX + half - 1, (x) => {
     if (y === 0) return 'K';
     if (x === CX - 1 || x === CX) return y < 7 ? 'h' : 'H';   // centre ridge
@@ -291,8 +293,8 @@ function climbFrame() {
     if (x > CX + half - 3) return 'd';
     return y > 6 ? 'B' : 'H';
   }));
-  span(g, 9, CX - 11, CX + 10, (x) => (x < CX - 6 ? 'h' : 'H'));
-  for (let x = CX - 11; x <= CX + 10; x++) put(g, x, 10, x < CX - 6 || x > CX + 5 ? 'K' : g[10][x]);
+  span(g, 9, CX - 9, CX + 8, (x) => (x < CX - 5 ? 'h' : 'H'));
+  for (let x = CX - 9; x <= CX + 8; x++) put(g, x, 10, x < CX - 5 || x > CX + 4 ? 'K' : g[10][x]);
   sealGaps(g);
   return g.map(r => r.join(''));
 }
