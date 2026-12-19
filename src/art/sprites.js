@@ -8,18 +8,25 @@ import { TILE } from '../config.js';
 // ---------------------------------------------------------------------------
 export const PAL = {
   K: '#1a1c2c', // outline
-  H: '#3b7ff0', // hard hat blue
-  h: '#8cbcff', // hard hat highlight
-  d: '#1f4fa8', // hard hat brim shade
-  S: '#f2c093', // skin
+  H: '#2f6fe0', // hard hat blue
+  h: '#86b6ff', // hard hat highlight
+  d: '#1d48a3', // hard hat brim
+  S: '#eab48a', // skin
   s: '#c48a5c', // skin shade
-  G: '#9fe0ff', // safety glasses lens
-  B: '#2a4f9c', // coveralls
-  b: '#1a3570', // coverall shade / belt
-  Y: '#ffd23f', // hi-vis stripe
+  r: '#6b4423', // beard / hair
+  g: '#15161c', // dark safety glasses
+  G: '#6f8fb8', // glasses glint
+  B: '#2850a8', // coveralls
+  b: '#1b3473', // coverall shade / belt
+  Y: '#ffd23f', // hi-vis yellow
+  v: '#c3cbd4', // reflective silver
+  R: '#5b6573', // chest radio
   P: '#8a5a2e', // tool pouch
-  L: '#e0a23a', // work gloves
-  T: '#3d2b20', // boots
+  p: '#e08a2c', // hammer handle
+  L: '#5c636e', // gloves
+  l: '#3e434c', // glove shade
+  T: '#8a5530', // boots
+  t: '#5a3418', // boot soles
   M: '#c7d0d9', // wrench steel
   m: '#6f7b88', // wrench shade
   W: '#ffffff',
@@ -41,141 +48,147 @@ export const COLORS = {
 };
 
 // ---------------------------------------------------------------------------
-// The instrument tech (20 x 24 frames, facing right)
+// The instrument tech (22 x 26 frames, facing right). Bearded, dark safety
+// glasses, blue hard hat, blue coveralls with hi-vis yellow and silver
+// reflective stripes, grey gloves, brown boots, chest radio, hammer in the pouch.
 // ---------------------------------------------------------------------------
 const HEAD = [
-  '......KKKKKK........',
-  '.....KhhHHHHK.......',
-  '....KhHHHHHHHK......',
-  '....KHHHHHHHHK......',
-  '...KKddddddddKKK....',
-  '....KSSSSSSSSK......',
-  '....KSSSKGGGGK......',
-  '....KSSSSSSSsK......',
-  '.....KSSSSSSK.......',
+  '.......KKKKKKK........',
+  '.....KKhhhHHHHKK......',
+  '....KhhHHHHHHHHHK.....',
+  '...KhHHHHHHHHHHHHK....',
+  '...KHHHHHHHHHHHHHK....',
+  '..KKdddddddddddddKKK..',
+  '...KsSSSSSSSSSSSK.....',
+  '...KsSKgggggggggK.....',
+  '...KsSSKgGgggGggK.....',
+  '...KrSSSSSSSsSSSK.....',
+  '...KrrSSrrrrrrrrK.....',
+  '....KrrrrrrrrrrK......',
 ];
 
-const TOP_IDLE = [
-  ...HEAD,
-  '.....KBBBBBBK.......',
-  '....KBBBBBBBBK......',
-  '...KBYYYYYYYYBK.....',
-  '...KBBBBBBBBBBK.....',
-  '...KBBBPPBBBBBK.....',
-  '...KLbbbbbbbbLMK....',
-  '....KBBBBBBBBK.M....',
-  '....KBBBBBBBBKMMM...',
-  '....KBBBBBBBBKm.m...',
+// Rows 12-18: torso with the front arm hanging, wrench in hand.
+const TORSO_IDLE = [
+  '...KKBBYBBBBYBKK......',
+  '..KbBBBYBBBRRYKBBK....',
+  '..KbBYYYYYYRRYKBBK....',
+  '..KbBvvvvvvvvvKBBK....',
+  '..KbBYYYYYYYYYKYYK....',
+  '..KlBBBPpBBBBBKLLLK...',
+  '..KlKBBPPbbbbbKLlLK...',
 ];
 
-const TOP_WINDUP = [
-  '......KKKKKK....m.m.',
-  '.....KhhHHHHK...MMM.',
-  '....KhHHHHHHHK..M...',
-  '....KHHHHHHHHK.M....',
-  '...KKddddddddKKM....',
-  '....KSSSSSSSSKLK....',
-  '....KSSSKGGGGKBK....',
-  '....KSSSSSSSsKBK....',
-  '.....KSSSSSSKBK.....',
-  '.....KBBBBBBBK......',
-  '....KBBBBBBBBK......',
-  '...KBYYYYYYYYK......',
-  '...KBBBBBBBBBK......',
-  '...KBBBPPBBBBK......',
-  '...KLbbbbbbbbK......',
-  '....KBBBBBBBBK......',
-  '....KBBBBBBBBK......',
-  '....KBBBBBBBBK......',
+// Same torso with the front arm out of the way (arm drawn by an overlay).
+const TORSO_NOARM = [
+  '...KKBBYBBBBYBKK......',
+  '..KbBBBYBBBRRYK.......',
+  '..KbBYYYYYYRRYK.......',
+  '..KbBvvvvvvvvvK.......',
+  '..KbBYYYYYYYYYK.......',
+  '..KlBBBPpBBBBBK.......',
+  '..KlKBBPPbbbbbK.......',
 ];
 
-const TOP_HIT = [
-  ...HEAD,
-  '.....KBBBBBBK.......',
-  '....KBBBBBBBBKK...Mm',
-  '...KBYYYYYYYYBBLMMM.',
-  '...KBBBBBBBBBKKK..Mm',
-  '...KBBBPPBBBBK......',
-  '...KLbbbbbbbbK......',
-  '....KBBBBBBBBK......',
-  '....KBBBBBBBBK......',
-  '....KBBBBBBBBK......',
+// [x, y, colour] overlays for the wrench and arm poses.
+const WRENCH_DOWN = [[17, 19, 'M'], [17, 20, 'M'], [16, 21, 'M'], [17, 21, 'm'], [18, 21, 'M'], [16, 22, 'm'], [18, 22, 'm']];
+const ARM_WINDUP = [
+  [15, 13, 'B'], [16, 13, 'K'], [15, 12, 'B'], [16, 12, 'B'], [16, 11, 'B'], [17, 11, 'B'],
+  [17, 10, 'Y'], [18, 10, 'K'], [16, 10, 'K'], [16, 9, 'K'], [17, 9, 'L'], [18, 9, 'L'],
+  [18, 8, 'M'], [18, 7, 'M'], [19, 6, 'M'], [19, 5, 'M'],
+  [18, 4, 'M'], [19, 4, 'm'], [20, 4, 'M'], [18, 3, 'M'], [20, 3, 'M'],
+];
+const ARM_HIT = [
+  [15, 12, 'K'], [16, 12, 'K'], [17, 12, 'K'],
+  [15, 13, 'B'], [16, 13, 'B'], [17, 13, 'Y'],
+  [15, 14, 'B'], [16, 14, 'B'], [17, 14, 'Y'],
+  [15, 15, 'K'], [16, 15, 'K'], [17, 15, 'K'],
+  [18, 13, 'L'], [18, 14, 'l'], [19, 13, 'M'], [19, 14, 'm'],
+  [20, 12, 'M'], [21, 12, 'M'], [20, 13, 'm'], [20, 14, 'M'], [21, 14, 'M'],
 ];
 
+// Rows 19-25: legs.
 const LEGS_STAND = [
-  '....KBBBBBBBBK......',
-  '....KBBBKKBBBK......',
-  '....KBBBKKBBBK......',
-  '....KYYYKKYYYK......',
-  '....KTTTKKTTTTK.....',
-  '....KKKKKKKKKKK.....',
+  '....KBBBBBBBBK........',
+  '....KBBBKKBBBK........',
+  '....KYYYKKYYYK........',
+  '....KvvvKKvvvK........',
+  '...KTTTTKKTTTTK.......',
+  '...KttttKKtttttK......',
+  '...KKKKKKKKKKKKK......',
 ];
-
 const LEGS_RUN_A = [
-  '....KBBBBBBBBK......',
-  '...KBBBBKKBBBBK.....',
-  '..KBBBK....KBBBK....',
-  '.KYYYK......KYYYK...',
-  '.KTTK.......KTTTTK..',
-  '.KKK........KKKKKK..',
+  '....KBBBBBBBBK........',
+  '...KBBBBKKBBBBK.......',
+  '..KYYYK....KYYYK......',
+  '.KvvvK......KvvvK.....',
+  'KTTTK........KTTTTK...',
+  'KtttK........KttttK...',
+  'KKKKK........KKKKKK...',
 ];
-
 const LEGS_RUN_B = [
-  '....KBBBBBBBBK......',
-  '....KBBBBKBBBK......',
-  '.....KBBBKBBK.......',
-  '.....KYYYKYYK.......',
-  '.....KTTTKTTTTK.....',
-  '.....KKKKKKKKKK.....',
+  '....KBBBBBBBBK........',
+  '....KBBBBKBBBK........',
+  '.....KYYYKYYK.........',
+  '.....KvvvKvvK.........',
+  '.....KTTTKTTTTK.......',
+  '.....KtttKttttK.......',
+  '.....KKKKKKKKKK.......',
 ];
-
 const LEGS_JUMP = [
-  '....KBBBBBBBBK......',
-  '....KBBBBBBBBBK.....',
-  '...KYYYKKBBBBBK.....',
-  '...KTTTTKKYYYK......',
-  '...KKKKK.KTTTTK.....',
-  '..........KKKKK.....',
+  '....KBBBBBBBBK........',
+  '....KBBBBBBBBBK.......',
+  '...KYYYKKBBBBBK.......',
+  '...KvvvKKYYYYK........',
+  '..KTTTTKKvvvvK........',
+  '..KttttK.KTTTTK.......',
+  '..KKKKKK.KttttK.......',
 ];
 
 const CLIMB = [
-  '......KKKKKK........',
-  '.....KhHHHHHK.......',
-  '....KhHHHHHHHK......',
-  '....KHHHHHHHHK......',
-  '...KKddddddddKK.....',
-  '..KLKssssssssKLK....',
-  '..KBKssssssssKBK....',
-  '..KBK.KssssK.KBK....',
-  '..KBBKBBBBBBKBBK....',
-  '...KBBBBBBBBBBK.....',
-  '...KBYBBBBBBYBK.....',
-  '...KBBYBBBBYBBK.....',
-  '...KBBBYBBYBBBK.....',
-  '...KBBBBYYBBBBK.....',
-  '....KbbbbbbbbK......',
-  '....KBBBBBBBBK......',
-  '....KBBBKKBBBK......',
-  '....KBBBKKBBBK......',
-  '....KBBBKKBBBK......',
-  '....KYYYKKYYYK......',
-  '....KBBBKKBBBK......',
-  '....KTTTKKTTTK......',
-  '....KTTTKKTTTK......',
-  '....KKKKKKKKKK......',
+  '.......KKKKKKK........',
+  '.....KKhhhHHHHKK......',
+  '....KhhHHHHHHHHHK.....',
+  '...KhHHHHHHHHHHHHK....',
+  '...KHHHHHHHHHHHHHK....',
+  '..KKdddddddddddddKK...',
+  '..KLKrrrrrrrrrrrK.....',
+  '..KlKrrrrrrrrrrrK.....',
+  '..KBKKsssssssssKK.....',
+  '..KBBKBBBBBBBBBKLK....',
+  '...KBYBBBBBBBBYKlK....',
+  '...KBBYBBBBBBYBBK.....',
+  '...KBBBYBBBBYBBBK.....',
+  '...KBBBBYBBYBBBBK.....',
+  '...KBBBBBYYBBBBBK.....',
+  '...KvvvvvvvvvvvvK.....',
+  '...KYYYYYYYYYYYYK.....',
+  '....KbbbbbbbbbbK......',
+  '....KBBBBBBBBBBK......',
+  '....KBBBBKKBBBBK......',
+  '....KBBBBKKBBBBK......',
+  '....KYYYYKKYYYYK......',
+  '....KvvvvKKvvvvK......',
+  '....KTTTTKKTTTTK......',
+  '....KttttKKttttK......',
+  '....KKKKKKKKKKKK......',
 ];
 
-export const PLAYER_FRAME_W = 20;
-export const PLAYER_FRAME_H = 24;
+export const PLAYER_FRAME_W = 22;
+export const PLAYER_FRAME_H = 26;
+const FW = PLAYER_FRAME_W, FH = PLAYER_FRAME_H;
 
-function compose(top, legs, bob = 0) {
+function compose(torso, legs, { bob = 0, overlay = [] } = {}) {
   const rows = [];
-  for (let y = 0; y < 24; y++) rows.push('.'.repeat(20).split(''));
-  legs.forEach((row, i) => paintRow(rows, row, 18 + i));
-  top.forEach((row, i) => {
+  for (let y = 0; y < FH; y++) rows.push('.'.repeat(FW).split(''));
+  legs.forEach((row, i) => paintRow(rows, row, 19 + i));
+  [...HEAD, ...torso].forEach((row, i) => {
     const y = i + bob;
-    if (y < 24) paintRow(rows, row, y);
+    if (y < FH) paintRow(rows, row, y);
   });
+  for (const [x, y, c] of overlay) {
+    const yy = y + bob;
+    if (yy >= 0 && yy < FH && x < FW) rows[yy][x] = c;
+  }
   return rows.map(r => r.join(''));
 }
 
@@ -190,20 +203,20 @@ function mirrorShift(map, shift) {
   });
 }
 
-// Each frame is a 20x24 map. Order matters: it sets frame indexes.
-const PLAYER_FRAMES = {
-  idle0: compose(TOP_IDLE, LEGS_STAND),
-  idle1: compose(TOP_IDLE, LEGS_STAND, 1),
-  run0: compose(TOP_IDLE, LEGS_RUN_A),
-  run1: compose(TOP_IDLE, LEGS_RUN_B, 1),
-  run2: compose(TOP_IDLE, LEGS_RUN_A),
-  run3: compose(TOP_IDLE, LEGS_RUN_B, 1),
-  jump: compose(TOP_IDLE, LEGS_JUMP),
-  fall: compose(TOP_IDLE, LEGS_RUN_B),
-  windup: compose(TOP_WINDUP, LEGS_STAND),
-  hit: compose(TOP_HIT, LEGS_STAND),
+// Order matters: it sets frame indexes.
+export const PLAYER_FRAMES = {
+  idle0: compose(TORSO_IDLE, LEGS_STAND, { overlay: WRENCH_DOWN }),
+  idle1: compose(TORSO_IDLE, LEGS_STAND, { bob: 1, overlay: WRENCH_DOWN }),
+  run0: compose(TORSO_IDLE, LEGS_RUN_A, { overlay: WRENCH_DOWN }),
+  run1: compose(TORSO_IDLE, LEGS_RUN_B, { bob: 1, overlay: WRENCH_DOWN }),
+  run2: compose(TORSO_IDLE, LEGS_RUN_A, { overlay: WRENCH_DOWN }),
+  run3: compose(TORSO_IDLE, LEGS_RUN_B, { bob: 1, overlay: WRENCH_DOWN }),
+  jump: compose(TORSO_IDLE, LEGS_JUMP, { overlay: WRENCH_DOWN }),
+  fall: compose(TORSO_IDLE, LEGS_RUN_B, { overlay: WRENCH_DOWN }),
+  windup: compose(TORSO_NOARM, LEGS_STAND, { overlay: ARM_WINDUP }),
+  hit: compose(TORSO_NOARM, LEGS_STAND, { overlay: ARM_HIT }),
   climb0: CLIMB,
-  climb1: mirrorShift(CLIMB, 2),
+  climb1: mirrorShift(CLIMB, 1),
 };
 
 // ---------------------------------------------------------------------------

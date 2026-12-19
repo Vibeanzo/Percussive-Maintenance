@@ -3,10 +3,15 @@
 // wrench (quick press = smack, brief hold = gentle tap).
 
 import { MOVE, WRENCH, TILE } from '../config.js';
-import { TILES } from '../art/sprites.js';
+import { TILES, PLAYER_FRAME_W, PLAYER_FRAME_H } from '../art/sprites.js';
 
 const BODY_W = 10;
 const BODY_H = 21;
+// The hitbox sits on the torso (frame columns 4-13 facing right); flipping mirrors it.
+const OFF_RIGHT = 4;
+const OFF_LEFT = PLAYER_FRAME_W - OFF_RIGHT - BODY_W;
+// How far the body centre is from the sprite's x when facing right (negative = left of it).
+const BODY_SHIFT = OFF_RIGHT + BODY_W / 2 - PLAYER_FRAME_W / 2;
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y) {
@@ -39,8 +44,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   applyBodyOffset() {
-    // Frame is 20 wide; the body sits on the torso, which shifts when flipped.
-    this.body.setOffset(this.facing > 0 ? 4 : 6, 24 - BODY_H);
+    this.body.setOffset(this.facing > 0 ? OFF_RIGHT : OFF_LEFT, PLAYER_FRAME_H - BODY_H);
   }
 
   get grounded() {
@@ -182,7 +186,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.body.setVelocity(0, 0);
     // Snap to the ladder's centre.
     const col = Math.floor(this.body.center.x / TILE);
-    this.x = col * TILE + TILE / 2 + (this.facing > 0 ? 1 : -1);
+    this.x = col * TILE + TILE / 2 - BODY_SHIFT * this.facing;
     this.body.updateFromGameObject();
   }
 

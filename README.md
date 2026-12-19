@@ -18,6 +18,7 @@ Then open http://localhost:8000. To play on your phone, open the same address us
 Handy URL options:
 - `?level=tutorial`, `?level=level1` or `?level=sandbox` skips the title screen.
 - `?debug` shows physics bodies.
+- `tools/sprite-preview.html` shows every frame of the tech, large and animated.
 
 ## Controls
 

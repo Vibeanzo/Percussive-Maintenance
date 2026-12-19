@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sprite preview</title>
+<style>
+  body { background: #1b2433; color: #fff; font: 14px ui-monospace, monospace; margin: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  figure { margin: 0; text-align: center; }
+  canvas { image-rendering: pixelated; background: #9fbfdd; display: block; }
+  h2 { font-size: 14px; margin: 18px 0 6px; }
+</style>
+</head>
+<body>
+<h2>Instrument tech frames (8x)</h2>
+<div class="row" id="frames"></div>
+<h2>Animated at game scale (3x)</h2>
+<div class="row" id="anims"></div>
+<script type="module">
+  // Open via the local server: http://localhost:8000/tools/sprite-preview.html
+  import { PLAYER_FRAMES, PAL, PLAYER_FRAME_W as W, PLAYER_FRAME_H as H } from '../src/art/sprites.js';
+  const draw = (ctx, map, s) => map.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === '.') return; ctx.fillStyle = PAL[c] || '#f0f'; ctx.fillRect(x * s, y * s, s, s);
+  }));
+  for (const [name, map] of Object.entries(PLAYER_FRAMES)) {
+    const f = document.createElement('figure');
+    const c = document.createElement('canvas'); c.width = W * 8; c.height = H * 8;
+    draw(c.getContext('2d'), map, 8);
+    f.append(c, Object.assign(document.createElement('figcaption'), { textContent: name }));
+    document.getElementById('frames').append(f);
+  }
+  const anims = { idle: ['idle0', 'idle1'], run: ['run0', 'run1', 'run2', 'run3'], climb: ['climb0', 'climb1'], smack: ['windup', 'hit', 'idle0'] };
+  for (const [name, frames] of Object.entries(anims)) {
+    const f = document.createElement('figure');
+    const c = document.createElement('canvas'); c.width = W * 3; c.height = H * 3;
+    const ctx = c.getContext('2d'); let i = 0;
+    setInterval(() => { ctx.clearRect(0, 0, c.width, c.height); draw(ctx, PLAYER_FRAMES[frames[i++ % frames.length]], 3); }, 160);
+    f.append(c, Object.assign(document.createElement('figcaption'), { textContent: name }));
+    document.getElementById('anims').append(f);
+  }
+</script>
+</body>
+</html>

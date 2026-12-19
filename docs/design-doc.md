@@ -18,7 +18,7 @@ The five levels below are examples for a proof of concept, not the full set of m
 
 The player is an instrument tech who carries a crescent wrench and can smack things with it.
 
-- **Look (decided):** an 8-bit sprite in blue coveralls with yellow hi-vis stripes, a blue hard hat, safety glasses, work gloves and a crescent wrench. A small tool pouch shows which tools are unlocked.
+- **Look (decided, from Brady's concept sheet):** an 8-bit sprite with a brown beard, dark safety glasses and a blue hard hat. He wears blue coveralls with hi-vis yellow shoulder, chest, sleeve and shin stripes and silver reflective bands, plus grey gloves and brown boots. He has a radio on his chest, a hammer in his tool pouch, a yellow X on the back of his coveralls (seen when climbing), and the crescent wrench in hand. The sprite is drawn in code at 22x26 pixels; open `tools/sprite-preview.html` to see every frame.
 - **Personality:** calm, a little dry. Short thought bubbles when inspecting things ("Door's wide open...").
 
 | Action | Phone | Keyboard |
@@ -153,6 +153,7 @@ Version 1 is the five levels above, playable in a browser, built in Claude Code 
 
 - [x] **Engine:** Phaser 3 (arcade physics build, vendored in `lib/`, no build step).
 - [x] **Art style:** 8-bit pixel art, generated from text pixel maps in `src/art/sprites.js`.
+- [x] **Character:** redrawn from Brady's concept sheet (beard, dark glasses, hi-vis with reflective stripes). The concept sheet's walk and push animations aren't in the game yet.
 - [x] **Breaking a key instrument:** fails the work order with an Incident Report. Breaking non-key gear costs the No Collateral Damage star.
 - [x] **Tutorial first:** Work Order #1000 "Calibration Rounds" comes before #1001. The truck follows the tech between buildings.
 - [x] **Operator:** one recurring named character. The placeholder name is **Gord** in the Control Room (`OPERATOR` in `src/config.js`).

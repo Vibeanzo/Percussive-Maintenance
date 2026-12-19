@@ -611,7 +611,7 @@ export class LevelScene extends Phaser.Scene {
     this.puffTimer -= dt;
     if (this.puffTimer <= 0 && !p.indoors) {
       this.puffTimer = 2 + Math.random() * 1.5;
-      if (!p.climbing) this.puffs.emitParticleAt(p.x + p.facing * 7, p.y - 17, 2);
+      if (!p.climbing) this.puffs.emitParticleAt(p.x + p.facing * 5, p.y - 16, 2);
     }
     if (p.facing < 0) this.puffs.speedX = { min: -14, max: -4 };
   }
@@ -621,7 +621,7 @@ export class LevelScene extends Phaser.Scene {
     const scale = rect.width / GAME_WIDTH;
     const cam = this.cameras.main;
     const x = rect.left + (this.player.x - cam.worldView.x) * scale;
-    const y = rect.top + (this.player.y - 27 - cam.worldView.y) * scale;
+    const y = rect.top + (this.player.y - 29 - cam.worldView.y) * scale;
     hud.positionThought(x, y);
   }
 }
