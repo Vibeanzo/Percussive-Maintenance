@@ -52,6 +52,7 @@ lib/                        vendored Phaser 3 (arcade physics build)
 src/main.js                 game config
 src/config.js               tuning knobs: movement feel, wrench timing, operator name
 src/art/sprites.js          all pixel art, generated from text pixel maps at boot
+src/art/tech.js             the tech: traced upper body plus a rig that builds every animation frame
 src/entities/Player.js      the tech: movement, ladders, ice, wind, wrench
 src/entities/Interactable.js inspect / smack / tap / tool handlers for objects
 src/scenes/LevelScene.js    runs any level: tilemap, weather, actions, scoring

@@ -18,7 +18,7 @@ The five levels below are examples for a proof of concept, not the full set of m
 
 The player is an instrument tech who carries a crescent wrench and can smack things with it.
 
-- **Look (decided, from Brady's concept sheet):** an 8-bit sprite with a brown beard, dark safety glasses and a blue hard hat. He wears blue coveralls with hi-vis yellow shoulder, chest, sleeve and shin stripes and silver reflective bands, plus grey gloves and brown boots. He has a radio on his chest, a hammer in his tool pouch, a yellow X on the back of his coveralls (seen when climbing), and the crescent wrench in hand. The sprite is drawn in code at 22x26 pixels; open `tools/sprite-preview.html` to see every frame.
+- **Look (decided, from Brady's concept sheet):** an 8-bit sprite with a brown beard, dark safety glasses and a blue hard hat. He wears blue coveralls with hi-vis yellow shoulder, chest, sleeve and shin stripes and silver reflective bands, plus grey gloves and brown boots. He has a radio on his chest, a hammer in his tool pouch, a yellow X on the back of his coveralls (seen when climbing), and the crescent wrench in hand. The sprite (32x45 frames, about 23x45 pixels of character) is traced from Brady's single-pose reference image and animated by a part rig in `src/art/tech.js`: drawn legs for walk/run/jump, a back-arm swing, raised and forward wrench-arm poses, and a back view for ladders. Open `tools/sprite-preview.html` to see every frame.
 - **Personality:** calm, a little dry. Short thought bubbles when inspecting things ("Door's wide open...").
 
 | Action | Phone | Keyboard |
@@ -127,7 +127,8 @@ The look is chunky 8-bit pixel art with bold outlines, set in a cold prairie ind
 
 - **Palette:** snow whites and pale blues for the ground and sky, steel greys and dark blue-greys for buildings, and safety yellow, orange and red for anything interactive.
 - **Readability:** interactive objects get a thin highlight outline when the tech is near. Faulty things have one visible tell, like a swinging door, a stuck needle or frost on a pipe.
-- **Character:** about 2.5 heads tall so the hard hat and wrench read clearly at phone size.
+- **Character:** about 2.5 heads tall so the hard hat and wrench read clearly at phone size. He is about 2.8 tiles (45px) tall on 16px tiles.
+- **Scale:** the game renders at 480x270 so the larger tech has room. Doorways are 3 tiles tall, doors are 16x48, the service truck is 84x42, and movement was scaled up to match (`MOVE` in `src/config.js`).
 - **Weather:** blowing snow particles, wind streaks, and breath puffs in the cold.
 - **UI:** work order cards styled like real paper work orders; operator speech bubbles over a radio icon.
 - **Audio:** wind howl outside that muffles indoors, a satisfying clank for smacks, and radio chatter blips for the operator. These are synthesized in v0.1; recorded sound comes in the art and sound pass.
@@ -153,7 +154,7 @@ Version 1 is the five levels above, playable in a browser, built in Claude Code 
 
 - [x] **Engine:** Phaser 3 (arcade physics build, vendored in `lib/`, no build step).
 - [x] **Art style:** 8-bit pixel art, generated from text pixel maps in `src/art/sprites.js`.
-- [x] **Character:** redrawn from Brady's concept sheet (beard, dark glasses, hi-vis with reflective stripes). The concept sheet's walk and push animations aren't in the game yet.
+- [x] **Character:** traced from Brady's reference image and animated in code (`src/art/tech.js`): idle, walk, run, jump, fall, wrench windup and hit, ladder climb. The world was rescaled around him (480x270 view, taller doorways, bigger truck). A push animation isn't in yet; there's nothing to push.
 - [x] **Breaking a key instrument:** fails the work order with an Incident Report. Breaking non-key gear costs the No Collateral Damage star.
 - [x] **Tutorial first:** Work Order #1000 "Calibration Rounds" comes before #1001. The truck follows the tech between buildings.
 - [x] **Operator:** one recurring named character. The placeholder name is **Gord** in the Control Room (`OPERATOR` in `src/config.js`).

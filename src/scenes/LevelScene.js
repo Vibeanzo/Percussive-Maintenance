@@ -71,10 +71,12 @@ export class LevelScene extends Phaser.Scene {
     this.wind = L.wind ? new Wind(L.wind) : null;
 
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.worldW, this.worldH);
+    // Short maps sit at the bottom of the view with open sky above.
+    const camTop = Math.min(0, this.worldH - GAME_HEIGHT);
+    cam.setBounds(0, camTop, this.worldW, this.worldH - camTop);
     cam.startFollow(this.player, true, 0.14, 0.14);
     cam.setFollowOffset(0, 18);
-    cam.setDeadzone(20, 30);
+    cam.setDeadzone(30, 45);
     cam.setRoundPixels(true);
     cam.fadeIn(300, 17, 21, 28);
 
@@ -284,7 +286,7 @@ export class LevelScene extends Phaser.Scene {
       smack: (sc) => sc.think(gate.isOpen ? 'Leave the door alone.' : "Smacking it won't unlock it."),
     });
     gate.isOpen = false;
-    const zone = this.add.zone(tx * TILE + TILE / 2, floorRow * TILE - TILE, 10, TILE * 2);
+    const zone = this.add.zone(tx * TILE + TILE / 2, floorRow * TILE - TILE * 1.5, 10, TILE * 3);
     this.gateBodies.add(zone);
     gate.open = () => {
       if (gate.isOpen) return;
@@ -611,7 +613,7 @@ export class LevelScene extends Phaser.Scene {
     this.puffTimer -= dt;
     if (this.puffTimer <= 0 && !p.indoors) {
       this.puffTimer = 2 + Math.random() * 1.5;
-      if (!p.climbing) this.puffs.emitParticleAt(p.x + p.facing * 5, p.y - 16, 2);
+      if (!p.climbing) this.puffs.emitParticleAt(p.x + p.facing * 9, p.y - 29, 2);
     }
     if (p.facing < 0) this.puffs.speedX = { min: -14, max: -4 };
   }
@@ -621,7 +623,7 @@ export class LevelScene extends Phaser.Scene {
     const scale = rect.width / GAME_WIDTH;
     const cam = this.cameras.main;
     const x = rect.left + (this.player.x - cam.worldView.x) * scale;
-    const y = rect.top + (this.player.y - 29 - cam.worldView.y) * scale;
+    const y = rect.top + (this.player.y - 49 - cam.worldView.y) * scale;
     hud.positionThought(x, y);
   }
 }

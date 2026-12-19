@@ -1,7 +1,8 @@
 // All game art is generated at boot from pixel maps and small drawing routines,
 // so the 8-bit look lives in code and every sprite is an easy text edit.
 
-import { TILE } from '../config.js';
+import { TILE, GAME_WIDTH, GAME_HEIGHT } from '../config.js';
+import { TECH_FRAMES, TECH_PAL, TECH_FRAME_W, TECH_FRAME_H } from './tech.js';
 
 // ---------------------------------------------------------------------------
 // Palette
@@ -48,176 +49,24 @@ export const COLORS = {
 };
 
 // ---------------------------------------------------------------------------
-// The instrument tech (22 x 26 frames, facing right). Bearded, dark safety
-// glasses, blue hard hat, blue coveralls with hi-vis yellow and silver
-// reflective stripes, grey gloves, brown boots, chest radio, hammer in the pouch.
+// The instrument tech: built by the rig in src/art/tech.js (32 x 45 frames,
+// facing right, feet on the bottom row, body centred). He carries the wrench
+// in hand; during a swing it becomes the separate 'wrench' sprite below.
 // ---------------------------------------------------------------------------
-const HEAD = [
-  '.......KKKKKKK........',
-  '.....KKhhhHHHHKK......',
-  '....KhhHHHHHHHHHK.....',
-  '...KhHHHHHHHHHHHHK....',
-  '...KHHHHHHHHHHHHHK....',
-  '..KKdddddddddddddKKK..',
-  '...KsSSSSSSSSSSSK.....',
-  '...KsSKgggggggggK.....',
-  '...KsSSKgGgggGggK.....',
-  '...KrSSSSSSSsSSSK.....',
-  '...KrrSSrrrrrrrrK.....',
-  '....KrrrrrrrrrrK......',
-];
+export const PLAYER_FRAME_W = TECH_FRAME_W;
+export const PLAYER_FRAME_H = TECH_FRAME_H;
+export const PLAYER_FRAMES = TECH_FRAMES;
+export const PLAYER_PAL = TECH_PAL;
 
-// Rows 12-18: torso with the front arm hanging, wrench in hand.
-const TORSO_IDLE = [
-  '...KKBBYBBBBYBKK......',
-  '..KbBBBYBBBRRYKBBK....',
-  '..KbBYYYYYYRRYKBBK....',
-  '..KbBvvvvvvvvvKBBK....',
-  '..KbBYYYYYYYYYKYYK....',
-  '..KlBBBPpBBBBBKLLLK...',
-  '..KlKBBPPbbbbbKLlLK...',
+// Crescent wrench, handle on the left (pivot), jaw on the right.
+const WRENCH_MAP = [
+  '.........KK.KK.',
+  'KKKKKKKKKWWKWWK',
+  'KWWWWWWWWWWWWvK',
+  'KvvvvvvvvvWWWWK',
+  'KKKKKKKKKWWKWWK',
+  '.........KK.KK.',
 ];
-
-// Same torso with the front arm out of the way (arm drawn by an overlay).
-const TORSO_NOARM = [
-  '...KKBBYBBBBYBKK......',
-  '..KbBBBYBBBRRYK.......',
-  '..KbBYYYYYYRRYK.......',
-  '..KbBvvvvvvvvvK.......',
-  '..KbBYYYYYYYYYK.......',
-  '..KlBBBPpBBBBBK.......',
-  '..KlKBBPPbbbbbK.......',
-];
-
-// [x, y, colour] overlays for the wrench and arm poses.
-const WRENCH_DOWN = [[17, 19, 'M'], [17, 20, 'M'], [16, 21, 'M'], [17, 21, 'm'], [18, 21, 'M'], [16, 22, 'm'], [18, 22, 'm']];
-const ARM_WINDUP = [
-  [15, 13, 'B'], [16, 13, 'K'], [15, 12, 'B'], [16, 12, 'B'], [16, 11, 'B'], [17, 11, 'B'],
-  [17, 10, 'Y'], [18, 10, 'K'], [16, 10, 'K'], [16, 9, 'K'], [17, 9, 'L'], [18, 9, 'L'],
-  [18, 8, 'M'], [18, 7, 'M'], [19, 6, 'M'], [19, 5, 'M'],
-  [18, 4, 'M'], [19, 4, 'm'], [20, 4, 'M'], [18, 3, 'M'], [20, 3, 'M'],
-];
-const ARM_HIT = [
-  [15, 12, 'K'], [16, 12, 'K'], [17, 12, 'K'],
-  [15, 13, 'B'], [16, 13, 'B'], [17, 13, 'Y'],
-  [15, 14, 'B'], [16, 14, 'B'], [17, 14, 'Y'],
-  [15, 15, 'K'], [16, 15, 'K'], [17, 15, 'K'],
-  [18, 13, 'L'], [18, 14, 'l'], [19, 13, 'M'], [19, 14, 'm'],
-  [20, 12, 'M'], [21, 12, 'M'], [20, 13, 'm'], [20, 14, 'M'], [21, 14, 'M'],
-];
-
-// Rows 19-25: legs.
-const LEGS_STAND = [
-  '....KBBBBBBBBK........',
-  '....KBBBKKBBBK........',
-  '....KYYYKKYYYK........',
-  '....KvvvKKvvvK........',
-  '...KTTTTKKTTTTK.......',
-  '...KttttKKtttttK......',
-  '...KKKKKKKKKKKKK......',
-];
-const LEGS_RUN_A = [
-  '....KBBBBBBBBK........',
-  '...KBBBBKKBBBBK.......',
-  '..KYYYK....KYYYK......',
-  '.KvvvK......KvvvK.....',
-  'KTTTK........KTTTTK...',
-  'KtttK........KttttK...',
-  'KKKKK........KKKKKK...',
-];
-const LEGS_RUN_B = [
-  '....KBBBBBBBBK........',
-  '....KBBBBKBBBK........',
-  '.....KYYYKYYK.........',
-  '.....KvvvKvvK.........',
-  '.....KTTTKTTTTK.......',
-  '.....KtttKttttK.......',
-  '.....KKKKKKKKKK.......',
-];
-const LEGS_JUMP = [
-  '....KBBBBBBBBK........',
-  '....KBBBBBBBBBK.......',
-  '...KYYYKKBBBBBK.......',
-  '...KvvvKKYYYYK........',
-  '..KTTTTKKvvvvK........',
-  '..KttttK.KTTTTK.......',
-  '..KKKKKK.KttttK.......',
-];
-
-const CLIMB = [
-  '.......KKKKKKK........',
-  '.....KKhhhHHHHKK......',
-  '....KhhHHHHHHHHHK.....',
-  '...KhHHHHHHHHHHHHK....',
-  '...KHHHHHHHHHHHHHK....',
-  '..KKdddddddddddddKK...',
-  '..KLKrrrrrrrrrrrK.....',
-  '..KlKrrrrrrrrrrrK.....',
-  '..KBKKsssssssssKK.....',
-  '..KBBKBBBBBBBBBKLK....',
-  '...KBYBBBBBBBBYKlK....',
-  '...KBBYBBBBBBYBBK.....',
-  '...KBBBYBBBBYBBBK.....',
-  '...KBBBBYBBYBBBBK.....',
-  '...KBBBBBYYBBBBBK.....',
-  '...KvvvvvvvvvvvvK.....',
-  '...KYYYYYYYYYYYYK.....',
-  '....KbbbbbbbbbbK......',
-  '....KBBBBBBBBBBK......',
-  '....KBBBBKKBBBBK......',
-  '....KBBBBKKBBBBK......',
-  '....KYYYYKKYYYYK......',
-  '....KvvvvKKvvvvK......',
-  '....KTTTTKKTTTTK......',
-  '....KttttKKttttK......',
-  '....KKKKKKKKKKKK......',
-];
-
-export const PLAYER_FRAME_W = 22;
-export const PLAYER_FRAME_H = 26;
-const FW = PLAYER_FRAME_W, FH = PLAYER_FRAME_H;
-
-function compose(torso, legs, { bob = 0, overlay = [] } = {}) {
-  const rows = [];
-  for (let y = 0; y < FH; y++) rows.push('.'.repeat(FW).split(''));
-  legs.forEach((row, i) => paintRow(rows, row, 19 + i));
-  [...HEAD, ...torso].forEach((row, i) => {
-    const y = i + bob;
-    if (y < FH) paintRow(rows, row, y);
-  });
-  for (const [x, y, c] of overlay) {
-    const yy = y + bob;
-    if (yy >= 0 && yy < FH && x < FW) rows[yy][x] = c;
-  }
-  return rows.map(r => r.join(''));
-}
-
-function paintRow(rows, row, y) {
-  for (let x = 0; x < row.length; x++) if (row[x] !== '.') rows[y][x] = row[x];
-}
-
-function mirrorShift(map, shift) {
-  return map.map(row => {
-    const flipped = row.split('').reverse().join('');
-    return (flipped.slice(shift) + '.'.repeat(shift));
-  });
-}
-
-// Order matters: it sets frame indexes.
-export const PLAYER_FRAMES = {
-  idle0: compose(TORSO_IDLE, LEGS_STAND, { overlay: WRENCH_DOWN }),
-  idle1: compose(TORSO_IDLE, LEGS_STAND, { bob: 1, overlay: WRENCH_DOWN }),
-  run0: compose(TORSO_IDLE, LEGS_RUN_A, { overlay: WRENCH_DOWN }),
-  run1: compose(TORSO_IDLE, LEGS_RUN_B, { bob: 1, overlay: WRENCH_DOWN }),
-  run2: compose(TORSO_IDLE, LEGS_RUN_A, { overlay: WRENCH_DOWN }),
-  run3: compose(TORSO_IDLE, LEGS_RUN_B, { bob: 1, overlay: WRENCH_DOWN }),
-  jump: compose(TORSO_IDLE, LEGS_JUMP, { overlay: WRENCH_DOWN }),
-  fall: compose(TORSO_IDLE, LEGS_RUN_B, { overlay: WRENCH_DOWN }),
-  windup: compose(TORSO_NOARM, LEGS_STAND, { overlay: ARM_WINDUP }),
-  hit: compose(TORSO_NOARM, LEGS_STAND, { overlay: ARM_HIT }),
-  climb0: CLIMB,
-  climb1: mirrorShift(CLIMB, 1),
-};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -465,79 +314,84 @@ function outlineBox(ctx, x, y, w, h, fill, stroke = PAL.K) {
 }
 
 function drawTruck(ctx) {
-  // 56 x 28 white work pickup, facing right, with an amber beacon.
+  // 84 x 42 white service pickup with a utility box, facing right, amber beacon on the cab.
   const K = PAL.K;
-  // box
-  outlineBox(ctx, 1, 9, 30, 12, '#e9edf2');
-  rect(ctx, '#c9d1d9', 2, 18, 28, 2);
-  // cab
-  outlineBox(ctx, 30, 4, 16, 17, '#e9edf2');
-  rect(ctx, K, 37, 4, 1, 9);
-  outlineBox(ctx, 38, 5, 8, 7, '#7fb8e0');
-  rect(ctx, '#bfe3f7', 39, 6, 3, 2);
-  outlineBox(ctx, 31, 5, 6, 7, '#7fb8e0');
-  // hood
-  outlineBox(ctx, 45, 10, 10, 11, '#e9edf2');
-  rect(ctx, COLORS.safetyOrange, 53, 12, 2, 2); // marker light
-  // company stripe
-  rect(ctx, '#2e6fdc', 2, 14, 52, 2);
-  // beacon
-  outlineBox(ctx, 34, 1, 6, 4, COLORS.safetyOrange);
-  rect(ctx, '#ffd9a3', 35, 2, 2, 1);
-  // headache rack + ladder on top
-  rect(ctx, K, 4, 6, 24, 1);
-  rect(ctx, COLORS.safetyYellow, 4, 5, 24, 1);
-  // bumper
-  rect(ctx, '#596472', 52, 19, 4, 3);
-  // wheels
-  for (const wx of [8, 42]) {
-    rect(ctx, K, wx - 1, 18, 11, 10);
-    rect(ctx, '#2d2f3a', wx, 19, 9, 8);
-    rect(ctx, '#9aa5b1', wx + 3, 22, 3, 3);
+  // utility box with compartment doors
+  outlineBox(ctx, 1, 10, 46, 21, '#e9edf2');
+  for (const x of [3, 17, 31]) {
+    outlineBox(ctx, x, 13, 13, 12, '#dde3ea');
+    rect(ctx, '#9aa5b1', x + 10, 18, 2, 2); // T-handle
   }
-  // snow on roof and box rail
-  rect(ctx, COLORS.snow, 31, 3, 14, 2);
-  rect(ctx, COLORS.snow, 2, 8, 28, 1);
+  rect(ctx, '#c9d1d9', 2, 27, 44, 3);
+  // ladder rack on the box
+  rect(ctx, K, 3, 6, 42, 1);
+  rect(ctx, COLORS.safetyYellow, 3, 5, 42, 1);
+  for (const x of [5, 23, 42]) rect(ctx, K, x, 6, 1, 4);
+  // cab
+  outlineBox(ctx, 46, 5, 22, 26, '#e9edf2');
+  rect(ctx, K, 56, 5, 1, 13);
+  outlineBox(ctx, 57, 7, 11, 10, '#7fb8e0');
+  rect(ctx, '#bfe3f7', 58, 8, 4, 3);
+  outlineBox(ctx, 47, 7, 9, 10, '#7fb8e0');
+  rect(ctx, '#9aa5b1', 53, 19, 3, 1); // door handle
+  // hood
+  outlineBox(ctx, 67, 15, 16, 16, '#e9edf2');
+  rect(ctx, COLORS.safetyOrange, 80, 18, 3, 3); // marker light
+  rect(ctx, '#596472', 79, 27, 5, 5); // bumper
+  // company stripe
+  rect(ctx, '#2e6fdc', 2, 23, 80, 3);
+  // beacon
+  outlineBox(ctx, 52, 1, 8, 5, COLORS.safetyOrange);
+  rect(ctx, '#ffd9a3', 53, 2, 3, 1);
+  // wheels
+  for (const wx of [8, 62]) {
+    rect(ctx, K, wx - 1, 26, 16, 16);
+    rect(ctx, '#2d2f3a', wx, 27, 14, 14);
+    rect(ctx, '#9aa5b1', wx + 4, 31, 6, 6);
+    rect(ctx, '#5b6573', wx + 6, 33, 2, 2);
+  }
+  // snow on the roof, box and hood
+  rect(ctx, COLORS.snow, 47, 4, 20, 2);
+  rect(ctx, COLORS.snow, 2, 9, 44, 1);
+  rect(ctx, COLORS.snow, 68, 14, 14, 1);
 }
 
 function drawDoorClosed(ctx) {
-  // 16 x 32 steel man-door, face-on.
-  outlineBox(ctx, 0, 0, 16, 32, '#7189a3');
-  rect(ctx, '#8aa1ba', 2, 2, 12, 13);
-  rect(ctx, '#8aa1ba', 2, 17, 12, 13);
-  rect(ctx, '#5d728a', 2, 15, 12, 1);
-  rect(ctx, COLORS.safetyYellow, 11, 16, 3, 2); // handle
-  rect(ctx, PAL.K, 11, 18, 3, 1);
-  rect(ctx, '#ffffff', 4, 4, 6, 3); // sign
-  rect(ctx, COLORS.safetyRed, 5, 5, 4, 1);
+  // 16 x 48 steel man-door, face-on.
+  outlineBox(ctx, 0, 0, 16, 48, '#7189a3');
+  rect(ctx, '#8aa1ba', 2, 2, 12, 21);
+  rect(ctx, '#8aa1ba', 2, 25, 12, 21);
+  rect(ctx, '#5d728a', 2, 23, 12, 2);
+  rect(ctx, COLORS.safetyYellow, 11, 24, 3, 2); // handle
+  rect(ctx, PAL.K, 11, 26, 3, 1);
+  rect(ctx, '#ffffff', 4, 5, 7, 4); // sign
+  rect(ctx, COLORS.safetyRed, 5, 6, 5, 2);
+  rect(ctx, '#5d728a', 2, 44, 12, 2); // kick plate
 }
 
 function drawDoorOpen(ctx) {
   // Empty doorway: blowing snow outside, a frosty latch strike on the frame.
-  rect(ctx, '#20262f', 0, 0, 16, 32);
-  rect(ctx, '#b9d3ea', 1, 1, 14, 30); // the bright outdoors through the opening
-  rect(ctx, '#e6eef8', 1, 22, 14, 9);
-  rect(ctx, '#ffffff', 3, 6, 1, 1);
-  rect(ctx, '#ffffff', 9, 12, 1, 1);
-  rect(ctx, '#ffffff', 6, 17, 1, 1);
-  rect(ctx, '#ffffff', 12, 4, 1, 1);
+  rect(ctx, '#20262f', 0, 0, 16, 48);
+  rect(ctx, '#b9d3ea', 1, 1, 14, 46); // the bright outdoors through the opening
+  rect(ctx, '#e6eef8', 1, 34, 14, 13);
+  for (const [x, y] of [[3, 7], [9, 15], [6, 24], [12, 5], [4, 30], [11, 28]]) rect(ctx, '#ffffff', x, y, 1, 1);
   // frame
-  rect(ctx, PAL.K, 0, 0, 1, 32);
-  rect(ctx, PAL.K, 15, 0, 1, 32);
+  rect(ctx, PAL.K, 0, 0, 1, 48);
+  rect(ctx, PAL.K, 15, 0, 1, 48);
   rect(ctx, PAL.K, 0, 0, 16, 1);
   // iced-up latch strike on the frame
-  rect(ctx, '#c9f0ff', 12, 14, 4, 6);
-  rect(ctx, '#ffffff', 13, 15, 2, 2);
-  rect(ctx, '#7fc0e6', 12, 19, 4, 1);
+  rect(ctx, '#c9f0ff', 12, 21, 4, 7);
+  rect(ctx, '#ffffff', 13, 22, 2, 2);
+  rect(ctx, '#7fc0e6', 12, 27, 4, 1);
 }
 
 function drawDoorPanel(ctx, w) {
-  // The door slab swung out against the wind; drawn right-aligned in a 12 x 32 canvas.
+  // The door slab swung out against the wind; drawn right-aligned in a 12 x 48 canvas.
   const x = 12 - w;
-  rect(ctx, PAL.K, x, 0, w, 32);
-  rect(ctx, '#7189a3', x + 1, 1, w - 2, 30);
-  rect(ctx, '#5d728a', x + 1, 15, w - 2, 1);
-  rect(ctx, COLORS.safetyYellow, x + 1, 16, 1, 2);
+  rect(ctx, PAL.K, x, 0, w, 48);
+  rect(ctx, '#7189a3', x + 1, 1, w - 2, 46);
+  rect(ctx, '#5d728a', x + 1, 23, w - 2, 2);
+  rect(ctx, COLORS.safetyYellow, x + 1, 24, 1, 2);
 }
 
 function drawTempSwitch(ctx) {
@@ -807,7 +661,7 @@ function drawVibSwitch(ctx) {
 }
 
 export function generateTutorialArt(scene) {
-  canvasTexture(scene, 'door_locked', 16, 32, drawDoorLocked);
+  canvasTexture(scene, 'door_locked', 16, 48, drawDoorLocked);
   canvasTexture(scene, 'exfan', 22, 22, (c) => drawExFan(c, 0));
   canvasTexture(scene, 'exfan_b', 22, 22, (c) => drawExFan(c, 1));
   canvasTexture(scene, 'treater', 176, 56, drawTreater);
@@ -833,14 +687,14 @@ function drawSky(ctx, w, h) {
 function drawHills(ctx, w, h) {
   const r = rng(42);
   for (let x = 0; x < w; x++) {
-    const y = Math.floor(h - 26 - Math.sin(x / 37) * 7 - Math.sin(x / 13 + 1) * 2);
+    const y = Math.floor(h - 58 - Math.sin(x / 37) * 7 - Math.sin(x / 13 + 1) * 2);
     rect(ctx, '#e3edf7', x, y, 1, h - y);
     rect(ctx, '#ffffff', x, y, 1, 1);
   }
   // distant fence posts and power poles
   for (let x = 20; x < w; x += 80 + Math.floor(r() * 40)) {
-    rect(ctx, '#8e9fb2', x, h - 58, 1, 30);
-    rect(ctx, '#8e9fb2', x - 4, h - 55, 9, 1);
+    rect(ctx, "#8e9fb2", x, h - 90, 1, 30);
+    rect(ctx, "#8e9fb2", x - 4, h - 87, 9, 1);
   }
 }
 
@@ -848,7 +702,7 @@ function drawPlant(ctx, w, h) {
   // Far-off plant silhouettes: tanks, a flare stack, a pipe rack.
   const c = '#93a9bf';
   const c2 = '#a5b9cc';
-  const base = h - 20;
+  const base = h - 50;
   // tank farm
   rect(ctx, c, 30, base - 26, 34, 26);
   rect(ctx, c2, 30, base - 26, 34, 3);
@@ -890,9 +744,11 @@ export function generateArt(scene) {
   // Player spritesheet.
   const names = Object.keys(PLAYER_FRAMES);
   const tex = canvasTexture(scene, 'tech', PLAYER_FRAME_W * names.length, PLAYER_FRAME_H, (ctx) => {
-    names.forEach((n, i) => paintMap(ctx, PLAYER_FRAMES[n], i * PLAYER_FRAME_W, 0));
+    names.forEach((n, i) => paintMap(ctx, PLAYER_FRAMES[n], i * PLAYER_FRAME_W, 0, PLAYER_PAL));
   });
   names.forEach((n, i) => tex.add(n, 0, i * PLAYER_FRAME_W, 0, PLAYER_FRAME_W, PLAYER_FRAME_H));
+
+  canvasTexture(scene, 'wrench', WRENCH_MAP[0].length, WRENCH_MAP.length, (ctx) => paintMap(ctx, WRENCH_MAP));
 
   // Tileset.
   canvasTexture(scene, 'tiles', TILE * TILE_COUNT, TILE, (ctx) => {
@@ -900,16 +756,16 @@ export function generateArt(scene) {
   });
 
   canvasTexture(scene, 'bg_interior', 16, 16, drawBgInterior);
-  canvasTexture(scene, 'sky', 64, 180, drawSky);
-  canvasTexture(scene, 'hills', 480, 180, drawHills);
-  canvasTexture(scene, 'plant', 420, 180, drawPlant);
+  canvasTexture(scene, 'sky', 64, GAME_HEIGHT, drawSky);
+  canvasTexture(scene, 'hills', GAME_WIDTH * 1.5, GAME_HEIGHT, drawHills);
+  canvasTexture(scene, 'plant', 420, GAME_HEIGHT, drawPlant);
 
   // Props and interactables.
-  canvasTexture(scene, 'truck', 56, 28, drawTruck);
-  canvasTexture(scene, 'door_closed', 16, 32, drawDoorClosed);
-  canvasTexture(scene, 'door_open', 16, 32, drawDoorOpen);
-  canvasTexture(scene, 'door_panel_a', 12, 32, (c) => drawDoorPanel(c, 6));
-  canvasTexture(scene, 'door_panel_b', 12, 32, (c) => drawDoorPanel(c, 11));
+  canvasTexture(scene, 'truck', 84, 42, drawTruck);
+  canvasTexture(scene, 'door_closed', 16, 48, drawDoorClosed);
+  canvasTexture(scene, 'door_open', 16, 48, drawDoorOpen);
+  canvasTexture(scene, 'door_panel_a', 12, 48, (c) => drawDoorPanel(c, 6));
+  canvasTexture(scene, 'door_panel_b', 12, 48, (c) => drawDoorPanel(c, 11));
   canvasTexture(scene, 'tempswitch', 14, 16, drawTempSwitch);
   canvasTexture(scene, 'pump', 34, 18, drawPump);
   canvasTexture(scene, 'panel', 14, 22, drawPanel);

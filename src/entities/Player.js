@@ -4,14 +4,13 @@
 
 import { MOVE, WRENCH, TILE } from '../config.js';
 import { TILES, PLAYER_FRAME_W, PLAYER_FRAME_H } from '../art/sprites.js';
+import { WRENCH_PIVOT } from '../art/tech.js';
 
-const BODY_W = 10;
-const BODY_H = 21;
-// The hitbox sits on the torso (frame columns 4-13 facing right); flipping mirrors it.
-const OFF_RIGHT = 4;
-const OFF_LEFT = PLAYER_FRAME_W - OFF_RIGHT - BODY_W;
-// How far the body centre is from the sprite's x when facing right (negative = left of it).
-const BODY_SHIFT = OFF_RIGHT + BODY_W / 2 - PLAYER_FRAME_W / 2;
+const BODY_W = 12;
+const BODY_H = 34;
+// Frames have the head centred, so the hitbox is centred too and flipping needs no shift.
+const BODY_OFF_X = (PLAYER_FRAME_W - BODY_W) / 2;
+const WRENCH_W = 15; // the swing sprite; it pivots at the end of its handle
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y) {
@@ -39,12 +38,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.wrenchCooldown = 0;
     this.action = null; // { kind, t }
 
+    // The wrench is drawn in his hand; during a swing it is this separate sprite.
+    this.wrench = scene.add.image(x, y, 'wrench').setDepth(31).setVisible(false);
+    this.once(Phaser.GameObjects.Events.DESTROY, () => this.wrench.destroy());
+
     makeAnims(scene);
     this.play('idle');
   }
 
   applyBodyOffset() {
-    this.body.setOffset(this.facing > 0 ? OFF_RIGHT : OFF_LEFT, PLAYER_FRAME_H - BODY_H);
+    this.body.setOffset(BODY_OFF_X, PLAYER_FRAME_H - BODY_H);
   }
 
   get grounded() {
@@ -186,7 +189,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.body.setVelocity(0, 0);
     // Snap to the ladder's centre.
     const col = Math.floor(this.body.center.x / TILE);
-    this.x = col * TILE + TILE / 2 - BODY_SHIFT * this.facing;
+    this.x = col * TILE + TILE / 2;
     this.body.updateFromGameObject();
   }
 
@@ -244,26 +247,51 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   animate() {
     const body = this.body;
     const a = this.action;
+    // Wrench pose: [body frame, pivot, angle in degrees facing right]
+    let swing = null;
+    if (a && a.kind === 'smack') swing = a.t < 0.09 ? ['windup', 'up', -105] : ['hit', 'fwd', 35];
+    else if (a && a.kind === 'tap') swing = ['hit', 'fwd', a.t < 0.12 ? -12 : 6];
+    else if (this.wrenchHeld > 0.08 && !this.wrenchTapFired) swing = ['hit', 'fwd', -25];
+    if (this.climbing) swing = null;
+    this.poseWrench(swing);
+
     if (this.climbing) {
       if (Math.abs(body.velocity.y) > 1) this.playIf('climb');
       else this.anims.pause();
       return;
     }
     if (this.anims.isPaused) this.anims.resume();
-    if (a && a.kind === 'smack') { this.setFrame(a.t < 0.09 ? 'windup' : 'hit'); this.anims.stop(); return; }
-    if (a && a.kind === 'tap') { this.setFrame(a.t < 0.12 ? 'hit' : 'idle0'); this.anims.stop(); return; }
-    if (this.wrenchHeld > 0.08 && !this.wrenchTapFired) { this.setFrame('hit'); this.anims.stop(); return; }
+    if (swing) { this.anims.stop(); this.setFrame(swing[0]); return; }
 
     if (!this.grounded) {
       this.anims.stop();
       this.setFrame(body.velocity.y < 0 ? 'jump' : 'fall');
     } else if (Math.abs(body.velocity.x) > 12) {
-      this.playIf('run');
-      this.anims.timeScale = Math.max(0.6, Math.min(1.4, Math.abs(body.velocity.x) / 80));
+      const speed = Math.abs(body.velocity.x);
+      if (speed < MOVE.runSpeed * 0.6) {
+        this.playIf('walk');
+        this.anims.timeScale = Math.max(0.6, speed / (MOVE.runSpeed * 0.45));
+      } else {
+        this.playIf('run');
+        this.anims.timeScale = Math.max(0.7, Math.min(1.3, speed / MOVE.runSpeed));
+      }
     } else {
       this.playIf('idle');
       this.anims.timeScale = 1;
     }
+  }
+
+  poseWrench(swing) {
+    const w = this.wrench;
+    if (!swing) { w.setVisible(false); return; }
+    const [, pivotKey, angle] = swing;
+    const pivot = WRENCH_PIVOT[pivotKey];
+    const f = this.facing;
+    w.setVisible(true);
+    w.setPosition(this.x + f * pivot.x, this.y + pivot.y);
+    w.setFlipX(f < 0);
+    w.setOrigin(f > 0 ? 1.5 / WRENCH_W : 1 - 1.5 / WRENCH_W, 0.5);
+    w.setAngle(angle * f);
   }
 
   playIf(key) {
@@ -284,7 +312,9 @@ function approach(v, target, step) {
 
 function makeAnims(scene) {
   if (scene.anims.exists('idle')) return;
+  const seq = (prefix, n) => Array.from({ length: n }, (_, i) => ({ key: 'tech', frame: prefix + i }));
   scene.anims.create({ key: 'idle', frames: [{ key: 'tech', frame: 'idle0', duration: 900 }, { key: 'tech', frame: 'idle1', duration: 600 }], repeat: -1 });
-  scene.anims.create({ key: 'run', frames: ['run0', 'run1', 'run2', 'run3'].map(f => ({ key: 'tech', frame: f })), frameRate: 10, repeat: -1 });
-  scene.anims.create({ key: 'climb', frames: ['climb0', 'climb1'].map(f => ({ key: 'tech', frame: f })), frameRate: 6, repeat: -1 });
+  scene.anims.create({ key: 'walk', frames: seq('walk', 6), frameRate: 10, repeat: -1 });
+  scene.anims.create({ key: 'run', frames: seq('run', 6), frameRate: 13, repeat: -1 });
+  scene.anims.create({ key: 'climb', frames: seq('climb', 2), frameRate: 6, repeat: -1 });
 }

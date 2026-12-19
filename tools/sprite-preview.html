@@ -12,13 +12,13 @@
 </style>
 </head>
 <body>
-<h2>Instrument tech frames (8x)</h2>
+<h2>Instrument tech frames (8x), built by src/art/tech.js</h2>
 <div class="row" id="frames"></div>
 <h2>Animated at game scale (3x)</h2>
 <div class="row" id="anims"></div>
 <script type="module">
   // Open via the local server: http://localhost:8000/tools/sprite-preview.html
-  import { PLAYER_FRAMES, PAL, PLAYER_FRAME_W as W, PLAYER_FRAME_H as H } from '../src/art/sprites.js';
+  import { PLAYER_FRAMES, PLAYER_PAL as PAL, PLAYER_FRAME_W as W, PLAYER_FRAME_H as H } from '../src/art/sprites.js';
   const draw = (ctx, map, s) => map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '.') return; ctx.fillStyle = PAL[c] || '#f0f'; ctx.fillRect(x * s, y * s, s, s);
   }));
@@ -29,7 +29,8 @@
     f.append(c, Object.assign(document.createElement('figcaption'), { textContent: name }));
     document.getElementById('frames').append(f);
   }
-  const anims = { idle: ['idle0', 'idle1'], run: ['run0', 'run1', 'run2', 'run3'], climb: ['climb0', 'climb1'], smack: ['windup', 'hit', 'idle0'] };
+  const seq = (p, n) => Array.from({ length: n }, (_, i) => p + i);
+  const anims = { idle: ['idle0', 'idle1'], walk: seq('walk', 6), run: seq('run', 6), jump: ['jump', 'fall'], climb: ['climb0', 'climb1'], smack: ['windup', 'hit', 'idle0'] };
   for (const [name, frames] of Object.entries(anims)) {
     const f = document.createElement('figure');
     const c = document.createElement('canvas'); c.width = W * 3; c.height = H * 3;
